@@ -1,7 +1,7 @@
 ---
 export const prerender = true;
 import Base from '../layouts/Base.astro';
-const updated = 'October 16, 2026';
+const updated = 'November 19, 2026';
 ---
 
 <Base
@@ -30,8 +30,9 @@ const updated = 'October 16, 2026';
         <li><strong>Voice recordings:</strong> audio captured only when you use voice-to-text, used solely to transcribe your entry and not stored as audio afterward.</li>
         <li><strong>Location (Places):</strong> if you allow Whisp to use your location, Whisp remembers where each new moment happened, to about 10 metres, so you can see your places later. You can turn this off at any time, remove a place from any entry, hide a place, or remove places from all your entries in the app (Places → privacy, or Settings → Privacy → Places &amp; location). Location access is optional and only used when you grant permission. Where your moments happened is visible only to you: it is never part of a share, never shared with third parties or used for advertising, and the AI only ever receives a place's name (like "the gym"), never coordinates.</li>
         <li><strong>Beliefs and preferences:</strong> the cosmological frameworks you select (astrology, numerology, etc.) to personalize AI responses.</li>
+        <li><strong>Birth details:</strong> if you add them, your birth date, birth time and birthplace, used to calculate your charts (Western, Vedic and Chinese astrology) and what the Celestial screen shows you. When you pick your birthplace from the list as you type, Whisp also keeps that place's coordinates and time zone alongside the name, so your chart is calculated from the right place and time zone and your birthplace never has to be looked up again. Your birth details are visible only to you, are included when you export your data, and are removed when you delete your account.</li>
         <li><strong>Usage data:</strong> basic analytics like app opens and feature usage, collected in aggregate, not linked to your journal content.</li>
-        <li><strong>Device information:</strong> device type, OS version, and app version for debugging and support.</li>
+        <li><strong>Device information:</strong> device type, OS version, and app version for debugging and support, and whether notifications are allowed on your device (allowed, declined, or not yet asked), so we know whether a notification can reach you.</li>
         <li><strong>Website lead-magnet requests:</strong> if you request a free reflection at getwhisp.app/free-reflection, getwhisp.app/discover, or getwhisp.app/patterns, we collect your name and email address, plus whatever else you choose to share to generate that reflection — a sign, a dream, your birth date (used only to calculate your sun sign and Life Path number, never stored or shared beyond that), what's going on in your life, how you tend to interpret things (astrology, dreams, faith, etc.), and — on the Pattern Map page specifically — a short list of things you recall noticing over time (a repeating number, an animal, a dream, etc.) along with roughly when each one happened and which area of your life you said it felt most connected to. We use this to send you the reflection and occasional follow-up emails about Whisp — you can unsubscribe at any time. If you later create a Whisp account with the same, verified email address, these remembered items are added to your account as entries you can see and manage like any other.</li>
       </ul>
 
@@ -40,7 +41,8 @@ const updated = 'October 16, 2026';
       <ul>
         <li>Provide and improve the Whisp service</li>
         <li>Generate personalized AI reflections and pattern insights</li>
-        <li>Send transactional emails (account confirmations, subscription receipts)</li>
+        <li>Send emails about your account: confirmations, sign-in and security notices, subscription receipts, and important changes to Whisp or this policy</li>
+        <li>Send occasional emails about Whisp app updates and new features, if you've chosen to receive them. This is checked when you create an account; you can turn it off at any time in the app (More → Settings → Notifications &amp; email) or with the unsubscribe link in any such email. Emails about your account are sent either way.</li>
         <li>Send the free reflection you requested from our website, plus occasional marketing emails you can unsubscribe from at any time</li>
         <li>Respond to support requests</li>
       </ul>
@@ -60,7 +62,8 @@ const updated = 'October 16, 2026';
         <li><strong>HeyCatch:</strong> for product analytics in the app — which screens you open. This is linked to your Whisp account ID, email address and display name so we can understand how Whisp is used per account. Like most analytics services it also receives device and app information (such as device model, OS and app version) and may process your IP address. HeyCatch does not receive your journal content, symbols, beliefs or prayers, and we do not use advertising identifiers.</li>
         <li><strong>Adapty:</strong> for subscription management.</li>
         <li><strong>Stripe:</strong> for payment processing. We do not store payment card details.</li>
-        <li><strong>Resend:</strong> to deliver the reflection and any follow-up emails from getwhisp.app/free-reflection.</li>
+        <li><strong>Open-Meteo:</strong> to find your birthplace. As you type in the birthplace field, what you've typed (from the third letter, after a short pause) is sent to Open-Meteo's geocoding service so you can pick your town from a list. When Whisp needs the coordinates of a birthplace you typed but didn't pick, your iPhone's own geocoder is asked first and Open-Meteo only if that can't find it; on Android Open-Meteo is asked directly, so that is how birthplaces are usually found there. Open-Meteo receives only the place name you typed — never your name, email, birth date or birth time — and sends back coordinates and a time zone. It needs no account, and like any web service it may see your IP address.</li>
+        <li><strong>Resend:</strong> to deliver the reflection and any follow-up emails from getwhisp.app/free-reflection, and Whisp's update emails if you've chosen to receive them. Resend receives your email address and the email itself — never your journal content.</li>
         <li><strong>Map data for Places:</strong> to name places and draw your map, the app downloads open map data for a broad area — roughly 20–30 km across for place names, and a similar block for the faint street map — and looks things up on your phone. When you zoom in close around home, the app may also download neighbourhood street detail for the few kilometres in view. Our servers learn which area was requested, not your exact location, and never store that area alongside your account. Street maps are served from our storage on Google Cloud (Firebase) and Amazon CloudFront.</li>
         <li><strong>Apple / Google location lookup:</strong> when you tap the location button on an entry to fill in a town name, or type in the location field to search for a place, your phone's own map service (Apple Maps on iPhone, Google on Android) looks it up, as it would for any app. Only what you type (or, for the button, where you are) goes to that service, and only when you use it. The place you pick is then kept in Whisp like any other place, visible only to you.</li>
         <li><strong>Cloudflare Turnstile:</strong> to verify the /free-reflection form is submitted by a person, not a bot. Turnstile may process your IP address and browser signals for this purpose; it does not see your name, email, or reflection content.</li>
@@ -88,6 +91,7 @@ const updated = 'October 16, 2026';
         <li>Delete your account and all data</li>
         <li>Correct inaccurate account information</li>
         <li>Unsubscribe from marketing emails, including ones from getwhisp.app/free-reflection, via the link in any such email</li>
+        <li>Turn Whisp update emails on or off in the app (More → Settings → Notifications &amp; email)</li>
       </ul>
       <p>To exercise these rights, contact us at <a href="mailto:hello@eyeswidewellness.com" class="inline-link">hello@eyeswidewellness.com</a>.</p>
 
