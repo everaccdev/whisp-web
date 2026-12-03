@@ -1,0 +1,35 @@
+---
+// A real app capture in a CSS phone frame. Renders NOTHING when the file
+// isn't in public/images/campaign/ (see campaignImage in lib/campaign.ts),
+// so slots for captures that don't exist yet stay invisible.
+import { campaignImage } from '../../lib/campaign';
+
+interface Props {
+  name: string;        // file name in public/images/campaign/, e.g. 'gray-fox.webp'
+  alt: string;
+  caption?: string;
+  label?: string;      // small tag above the frame, e.g. 'Example entries'
+  eager?: boolean;     // above-the-fold hero shots
+  class?: string;
+}
+const { name, alt, caption, label, eager = false, class: cls } = Astro.props;
+const src = campaignImage(name);
+---
+
+{src && (
+  <figure class:list={['cp-shot', cls]}>
+    {label && <span class="cp-shot-label">{label}</span>}
+    <div class="cp-phone">
+      <img
+        src={src}
+        alt={alt}
+        width="620"
+        height="1348"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchpriority={eager ? 'high' : undefined}
+      />
+    </div>
+    {caption && <figcaption class="cp-shot-caption">{caption}</figcaption>}
+  </figure>
+)}

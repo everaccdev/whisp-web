@@ -1,0 +1,100 @@
+---
+// /get — app-trial landing page (Christmas 2026 Meta ads: "same dream,
+// different lives" and Maya's signs and dreams). Static.
+import MinimalLayout from '../layouts/MinimalLayout.astro';
+import Footer from '../components/Footer.astro';
+import StoryScript from '../components/campaign/StoryScript.astro';
+import PhoneShot from '../components/campaign/PhoneShot.astro';
+import StoreButtons from '../components/campaign/StoreButtons.astro';
+import SearchCantTell from '../components/campaign/SearchCantTell.astro';
+import HowItWorks from '../components/campaign/HowItWorks.astro';
+import PrivateByDefault from '../components/campaign/PrivateByDefault.astro';
+import '../styles/campaign.css';
+
+const STORIES = ['dreams', 'signs'];
+const DEFAULT_STORY = 'dreams';
+
+const HERO = {
+  dreams: {
+    h1: 'Same dream. Two different lives.',
+    sub: 'A dream dictionary gives everyone the same answer. Whisp reads your dream against your life.',
+    shots: [
+      { name: 'sam-reading.webp', caption: 'New job, new city', alt: "Example entry: Sam's dream \"The disappearing stairs\" in Whisp. The reflection reads the stairs dissolving underfoot against Sam's first weeks at a new office: moving forward while the familiar ground keeps failing to solidify." },
+      { name: 'rae-reading.webp', caption: 'A quiet new start', alt: "Example entry: Rae's dream reading in Whisp, ending with \"Sit with this\": sometime in the next day or two, sit in the reading chair by the window and notice what you can see from there that you couldn't see before." },
+    ],
+  },
+  signs: {
+    h1: 'Two hawks. Two weeks apart.',
+    sub: 'Whisp remembered the first, and the dream about an open door in between.',
+    shots: [
+      { name: 'maya-hawk.webp', caption: undefined, alt: "Example entry: Maya's Hawk in Whisp's symbol library. The reflection recalls the last time a hawk appeared, perched on the fence while she wrote the studio idea down for the first time." },
+      { name: 'maya-around.webp', caption: undefined, alt: "Example entry: Maya's dream log in Whisp, listing what she logged around the same time (Hawk, 3 days after; White feather; 11:11) and linked symbols including Open Door and The Threshold." },
+    ],
+  },
+} as const;
+---
+
+<MinimalLayout
+  title="Same dream. Two different lives. · Whisp"
+  description="A dream dictionary gives everyone the same answer. Whisp reads your dreams and signs against your life, and notices what keeps coming back. Free to start on iOS and Android."
+  ogUrl="https://getwhisp.app/get"
+>
+<StoryScript page="get" stories={STORIES} defaultStory={DEFAULT_STORY} />
+
+<div class="cp-page">
+  <div class="cp-wrap">
+    <header class="cp-topbar"><a href="/" class="cp-wordmark">✦ whisp</a></header>
+
+    <section class="cp-hero">
+      <div class="cp-hero-grid">
+        <div class="cp-hero-text">
+          {STORIES.map((s) => (
+            <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+              <h1 class="cp-h1">{HERO[s as keyof typeof HERO].h1}</h1>
+              <p class="cp-sub">{HERO[s as keyof typeof HERO].sub}</p>
+            </div>
+          ))}
+          <StoreButtons />
+          <p class="cp-price-note">
+            Free to start. Premium: 14 days free, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.
+          </p>
+        </div>
+        <div class="cp-get-media">
+          <p class="cp-shot-label cp-get-label">Example entries</p>
+          {STORIES.map((s) => (
+            <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+              <div class="cp-pair">
+                {HERO[s as keyof typeof HERO].shots.map((shot, i) => (
+                  <PhoneShot name={shot.name} alt={shot.alt} caption={shot.caption} eager={s === DEFAULT_STORY && i === 0} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <SearchCantTell />
+    <HowItWorks />
+    <PrivateByDefault />
+
+    <section class="cp-closing">
+      <h2 class="cp-h2">See what emerges when your dreams and signs are kept together.</h2>
+      <StoreButtons />
+    </section>
+
+    <p class="cp-bottom-link"><a href="/noticed" class="cp-link" data-analytics="get_founder_link">Prefer to lock in the founder rate?</a></p>
+  </div>
+
+  <Footer />
+</div>
+</MinimalLayout>
+
+<style>
+  .cp-get-media { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .cp-get-label { align-self: center; }
+  @media (min-width: 900px) {
+    .cp-hero-grid:has(.cp-get-media) { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; }
+    .cp-get-media :global(.cp-pair .cp-phone) { width: min(21vw, 260px); }
+  }
+</style>

@@ -1,0 +1,195 @@
+---
+// Founder checkout form (plan toggle + email + submit) for campaign pages.
+//
+// This is a COPY of the checkout logic in founders.astro, not an extraction
+// of it. founders.astro was left untouched because its checkout can't be
+// lifted out cleanly without changing that page: it has two forms (hero and
+// offer card) sharing one startCheckout() and one plan toggle, and the
+// toggle also drives the "standard price / SAVE %" anchor copy that these
+// campaign pages must not show. If you change how checkout works, change it
+// in both places:
+//   - request body to /api/checkout: { email, plan, utm } (utm = whisp_utm)
+//   - website_checkout_started event (here with an extra `placement`)
+//   - cap_reached handling: alert, then reload
+import { FOUNDER_PRICES } from '../lib/campaign';
+
+interface Props {
+  placement: 'founders' | 'noticed';
+}
+const { placement } = Astro.props;
+---
+
+<div class="fc" data-placement={placement}>
+  <div class="fc-toggle" role="radiogroup" aria-label="Billing">
+    <button type="button" class="fc-plan active" data-plan="annual" role="radio" aria-checked="true">Annual</button>
+    <button type="button" class="fc-plan" data-plan="monthly" role="radio" aria-checked="false">Monthly</button>
+  </div>
+
+  <div class="fc-price-row">
+    <span class="fc-price" data-fc-price>{FOUNDER_PRICES.annual.amount}</span>
+    <span class="fc-per" data-fc-per>{FOUNDER_PRICES.annual.per}</span>
+  </div>
+  <p class="fc-terms">Locked in while you stay subscribed &middot; cancel anytime</p>
+
+  <form class="fc-form" data-fc-form>
+    <input
+      type="email"
+      class="fc-email"
+      placeholder="your@email.com"
+      autocomplete="email"
+      aria-label="Email address"
+      required
+    />
+    <button type="submit" class="fc-submit">
+      <span data-fc-text>Get founder access ✦</span>
+      <span data-fc-loading style="display:none;">Taking you to checkout…</span>
+    </button>
+  </form>
+  <p class="fc-fine">
+    Secure checkout via Stripe &middot; Your account is created automatically after payment &middot;
+    You'll receive an email to set your password.
+  </p>
+  <script type="application/json" data-fc-prices set:html={JSON.stringify(FOUNDER_PRICES)} />
+</div>
+
+<script>
+  type Plan = 'annual' | 'monthly';
+
+  document.querySelectorAll<HTMLElement>('.fc').forEach((root) => {
+    const placement = root.dataset.placement;
+    const prices = JSON.parse(root.querySelector('[data-fc-prices]')?.textContent || '{}');
+    const priceEl = root.querySelector<HTMLElement>('[data-fc-price]')!;
+    const perEl = root.querySelector<HTMLElement>('[data-fc-per]')!;
+    const planBtns = root.querySelectorAll<HTMLButtonElement>('.fc-plan');
+    const form = root.querySelector<HTMLFormElement>('[data-fc-form]')!;
+    const emailInput = form.querySelector<HTMLInputElement>('.fc-email')!;
+    const btn = form.querySelector<HTMLButtonElement>('.fc-submit')!;
+    const txt = form.querySelector<HTMLElement>('[data-fc-text]')!;
+    const spin = form.querySelector<HTMLElement>('[data-fc-loading]')!;
+
+    let selectedPlan: Plan = 'annual';
+
+    planBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        selectedPlan = b.dataset.plan as Plan;
+        planBtns.forEach((o) => {
+          const on = o === b;
+          o.classList.toggle('active', on);
+          o.setAttribute('aria-checked', String(on));
+        });
+        priceEl.textContent = prices[selectedPlan].amount;
+        perEl.textContent = prices[selectedPlan].per;
+      });
+    });
+
+    const restore = () => {
+      btn.disabled = false;
+      txt.style.display = 'inline';
+      spin.style.display = 'none';
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = emailInput.value.trim();
+      if (!email) { emailInput.focus(); return; }
+
+      btn.disabled = true;
+      txt.style.display = 'none';
+      spin.style.display = 'inline';
+
+      let utm = null;
+      try { utm = JSON.parse(localStorage.getItem('whisp_utm') || 'null'); } catch (err) {}
+
+      (window as any).posthog?.capture('website_checkout_started', {
+        plan: selectedPlan, from_app: false, location: 'offer_card', placement,
+      });
+
+      try {
+        const res = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, plan: selectedPlan, utm }),
+        });
+        const data = await res.json();
+        if (data.url) {
+          window.location.href = data.url;
+        } else if (data.error === 'cap_reached') {
+          alert(data.message || 'Founders access has reached its cap.');
+          restore();
+          window.location.reload(); // re-fetch so the page reflects the cap
+        } else {
+          throw new Error(data.error || 'Unknown error');
+        }
+      } catch (err: any) {
+        alert('Something went wrong: ' + err.message);
+        restore();
+      }
+    });
+  });
+</script>
+
+<style>
+  .fc-toggle { display: flex; gap: 8px; margin-bottom: 20px; }
+  .fc-plan {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 0.5px solid rgba(149,117,205,0.25);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .fc-plan.active {
+    background: rgba(149,117,205,0.18);
+    border-color: rgba(149,117,205,0.6);
+    color: var(--cream);
+  }
+  .fc-price-row { display: flex; align-items: baseline; gap: 8px; }
+  .fc-price { font-family: var(--font-heading); font-size: 44px; line-height: 1.1; color: #F0C040; }
+  .fc-per { font-size: 13px; color: rgba(255,255,255,0.55); }
+  .fc-terms {
+    font-size: 13px;
+    color: rgba(255,255,255,0.62);
+    margin: 4px 0 22px;
+  }
+  .fc-form { display: flex; flex-direction: column; gap: 12px; }
+  .fc-email {
+    padding: 15px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.06);
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-size: 16px; /* 16px stops iOS zooming into the field */
+    outline: none;
+  }
+  .fc-email::placeholder { color: rgba(255,255,255,0.32); }
+  .fc-email:focus { border-color: rgba(240,192,64,0.55); background: rgba(255,255,255,0.09); }
+  .fc-submit {
+    background: #F0C040;
+    color: #0a0618;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.3px;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .fc-submit:hover { background: #f5cc5c; }
+  .fc-submit:disabled { opacity: 0.6; cursor: default; }
+  .fc-fine {
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.45);
+    margin-top: 14px;
+    text-align: center;
+  }
+</style>

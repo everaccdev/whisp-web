@@ -1,0 +1,249 @@
+---
+// /noticed — founder campaign landing page (Christmas 2026 Meta ads,
+// founder-story creatives). Server-rendered for the live founder count,
+// same as founders.astro.
+export const prerender = false;
+
+import MinimalLayout from '../layouts/MinimalLayout.astro';
+import Footer from '../components/Footer.astro';
+import FounderCheckout from '../components/FounderCheckout.astro';
+import StoryScript from '../components/campaign/StoryScript.astro';
+import PhoneShot from '../components/campaign/PhoneShot.astro';
+import SearchCantTell from '../components/campaign/SearchCantTell.astro';
+import HowItWorks from '../components/campaign/HowItWorks.astro';
+import PrivateByDefault from '../components/campaign/PrivateByDefault.astro';
+import { getFounderCount, FOUNDER_CAP, FOUNDER_REVEAL_THRESHOLD } from '../lib/founderCount';
+import { CAMPAIGN, CAT_MENTIONS_GIRLFRIEND, campaignImage, formatDeadline } from '../lib/campaign';
+import '../styles/campaign.css';
+
+// Live founder count — exactly as founders.astro does it.
+const founderStatus = await getFounderCount(import.meta.env.STRIPE_SECRET_KEY as string);
+const initialCount = founderStatus?.count ?? null;
+const initialRemaining = founderStatus?.remaining ?? null;
+const initialCapReached = founderStatus?.capReached ?? false;
+const initialUnavailable = founderStatus === null;
+const initialShowNumber = !initialUnavailable && !initialCapReached
+  && initialCount !== null && initialCount >= FOUNDER_REVEAL_THRESHOLD;
+
+type Shot = { name: string; alt: string };
+type Beat = { text: string; kind?: 'quote' | 'lit'; shot?: Shot };
+
+const IMG: Record<string, Shot> = {
+  exit222: { name: 'exit-222.webp', alt: "Richard's Whisp sign log for angel number 222, Monday, October 19, 2026. Whisp's personal reflection begins: \"Exit 222 surfaced on a Monday morning drive when your mind was already holding two things that don't quite fit in the same hand.\"" },
+  fox: { name: 'gray-fox.webp', alt: "Richard's Whisp sign log for a gray fox, Wednesday, September 9, 2026, with a photo of the fox. The reflection notes it was a gray fox hunting off the freeway, not the red fox he'd always seen before." },
+  cranes: { name: 'cranes.webp', alt: "Richard's Whisp sign log for a sandhill crane, Monday, September 14, 2026. The reflection begins: \"Your son's question is the real sign here.\"" },
+  cranesRecurrence: { name: 'cranes-recurrence.webp', alt: "Whisp connecting Richard's crane sightings as three distinct moments, by who he was with." },
+  pattern: { name: 'pattern-444-555.webp', alt: "Whisp Pattern Story: \"Stability and change have been showing up in the same breath, 19 times in three days or less.\" Across 27 sightings of 444 and 36 of 555, they appeared within three days of each other 19 times." },
+  cat: { name: 'black-cat.webp', alt: "Richard's Whisp sign log for a black cat, Friday, November 13, 2026. The reflection describes a black cat walking slowly in front of his car on a Friday morning, pausing to look up at him." },
+  slowDown: {
+    name: 'slow-down.webp',
+    alt: CAT_MENTIONS_GIRLFRIEND
+      ? "Richard's Whisp sign log for the phrase \"Slow Down\", Saturday, November 14, 2026. The reflection begins: \"Three separate voices said the same thing to you on that Saturday afternoon: your friend, your girlfriend, and a black cat.\""
+      : "Richard's Whisp sign log for the phrase \"Slow Down\", Saturday, November 14, 2026, with a reflection on three separate voices saying the same thing that afternoon.",
+  },
+  jay: { name: 'stellar-jay.webp', alt: "Richard's Whisp sign log for a Stellar Jay, Friday, August 14, 2026, with AI-generated art of the bird. The reflection notes the first thing his children noticed at Bryce Canyon wasn't the view but a single blue-crested bird." },
+  weave: { name: 'weave.webp', alt: "A monthly Weave in Whisp: a short written reading of what kept coming back that month." },
+};
+
+const weaveOrPattern = campaignImage(IMG.weave.name) ? IMG.weave : IMG.pattern;
+
+const STORIES = ['exit222', 'schoolrun', 'numbers', 'cat', 'yearend', 'jay'] as const;
+const DEFAULT_STORY = 'exit222';
+
+const HERO: Record<string, { eyebrow: string; h1: string; lead: Shot }> = {
+  exit222:   { eyebrow: "FROM RICHARD'S JOURNAL", h1: "I'd driven past exit 222 dozens of times.", lead: IMG.exit222 },
+  schoolrun: { eyebrow: "FROM RICHARD'S JOURNAL", h1: 'A fox. Then cranes. Both on the drive to school.', lead: IMG.fox },
+  numbers:   { eyebrow: "FROM RICHARD'S JOURNAL", h1: '444 and 555 kept showing up together.', lead: IMG.pattern },
+  cat:       { eyebrow: "FROM RICHARD'S JOURNAL", h1: 'A black cat. Then three people said “slow down.”', lead: IMG.cat },
+  yearend:   { eyebrow: 'BEFORE THE YEAR CLOSES', h1: 'What kept showing up for you this year?', lead: weaveOrPattern },
+  jay:       { eyebrow: "FROM RICHARD'S JOURNAL", h1: 'My kids saw it first.', lead: IMG.jay },
+};
+
+const BEATS: Record<string, Beat[]> = {
+  exit222: [
+    { kind: 'quote', text: "I'm sure I've seen it before since I've driven that road back and forth… dozens of times." },
+    { text: 'I saw it on a morning drive, thinking about the app I was building and the life I wanted around it.' },
+    { kind: 'lit', text: "Whisp read that sign against what I'd written about my life that day, not a dictionary meaning.", shot: IMG.exit222 },
+  ],
+  schoolrun: [
+    { text: "Sep 9: a gray fox hunting in a field off the freeway. My son had never seen one in the wild, and I'd never seen a gray one.", shot: IMG.fox },
+    { text: 'Five days later, two sandhill cranes on the same drive. He asked, “Why are they always out there?”', shot: IMG.cranes },
+    { kind: 'lit', text: 'Whisp had kept the earlier crane sightings too, and noticed the thread: who I was with.', shot: IMG.cranesRecurrence },
+  ],
+  numbers: [
+    { text: 'Everyone can tell you what 444 means.' },
+    { text: 'Whisp counted something else: across 27 sightings of 444 and 36 of 555, they arrived within three days of each other 19 times.', shot: IMG.pattern },
+    { kind: 'lit', text: "Not what a number means. What it's doing in your life." },
+  ],
+  cat: [
+    { text: 'Friday, a black cat walked out in front of my truck so slowly I had to stop.', shot: IMG.cat },
+    {
+      text: CAT_MENTIONS_GIRLFRIEND
+        ? 'Saturday, a friend, my girlfriend and that cat all seemed to say the same thing.'
+        : 'Saturday, three different people told me to slow down.',
+      shot: IMG.slowDown,
+    },
+    { kind: 'lit', text: "I'd have filed those in different drawers. Whisp didn't." },
+  ],
+  yearend: [
+    { text: 'Most of what we notice in a year, we forget by December.' },
+    { text: 'Whisp keeps your signs and dreams, and each month writes a short reading of what kept coming back.', shot: weaveOrPattern },
+    { kind: 'lit', text: "Start now. Next December, you'll have the story." },
+  ],
+  jay: [
+    { text: 'Bryce Canyon in front of us, and the first thing my kids saw was a Stellar Jay.', shot: IMG.jay },
+    { kind: 'lit', text: 'Some of the best moments are the easiest to forget. Whisp gives them somewhere to live, and somewhere to connect.' },
+  ],
+};
+
+// The hero already shows each story's lead capture directly above the
+// story, so a beat that would repeat it shows text only. A beat whose
+// capture doesn't exist yet also shows text only.
+const beatShot = (story: string, b: Beat) =>
+  b.shot && b.shot.name !== HERO[story].lead.name && campaignImage(b.shot.name) ? b.shot : null;
+
+const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadline) : null;
+---
+
+<MinimalLayout
+  title="What Whisp noticed · Whisp founder access"
+  description="A sign on its own is a moment. Whisp keeps your signs and dreams together and shows you what keeps coming back. Founder access: $39.97/year, capped at 500 members."
+  ogUrl="https://getwhisp.app/noticed"
+>
+<StoryScript page="noticed" stories={[...STORIES]} defaultStory={DEFAULT_STORY} />
+
+<div class="cp-page">
+  <div class="cp-wrap">
+    <header class="cp-topbar"><a href="/" class="cp-wordmark">✦ whisp</a></header>
+
+    <!-- 1. HERO -->
+    <section class="cp-hero">
+      <div class="cp-hero-grid">
+        <div class="cp-hero-text">
+          {STORIES.map((s) => (
+            <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+              <p class="cp-eyebrow">{HERO[s].eyebrow}</p>
+              <h1 class="cp-h1">{HERO[s].h1}</h1>
+            </div>
+          ))}
+          <p class="cp-sub">The meaning isn't always in the sign itself. Sometimes, it's in how everything connects.</p>
+          <div class="cp-actions">
+            <a href="#offer" class="cp-btn" data-analytics="noticed_hero_founder_cta">Get founder access</a>
+            <a href="/get" class="cp-link" data-analytics="noticed_hero_try_free">Or try the app free</a>
+          </div>
+        </div>
+        <div class="cp-hero-media">
+          {STORIES.map((s) => (
+            <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+              <PhoneShot name={HERO[s].lead.name} alt={HERO[s].lead.alt} eager={s === DEFAULT_STORY} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. THE STORY -->
+    <section class="cp-story" aria-label="The story">
+      {STORIES.map((s) => (
+        <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+          <div class="cp-beats">
+            {BEATS[s].map((b) => {
+              const shot = beatShot(s, b);
+              return (
+                <div class:list={['cp-beat', { 'cp-beat--img': shot }]}>
+                  <p class:list={['cp-beat-text', b.kind && `cp-beat-text--${b.kind}`]}>{b.text}</p>
+                  {shot && <PhoneShot name={shot.name} alt={shot.alt} />}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <SearchCantTell />
+    <HowItWorks />
+
+    <!-- 5. BEFORE THE YEAR CLOSES -->
+    <section class="cp-section cp-year" aria-labelledby="cp-year-h">
+      <h2 id="cp-year-h" class="cp-h2">One entry is a moment. A year is a story.</h2>
+      <p class="cp-year-text">The quiet days at the end of the year are when we look back. Start keeping the moments now. Next December, read the story.</p>
+      <PhoneShot name={IMG.weave.name} alt={IMG.weave.alt} />
+    </section>
+
+    <PrivateByDefault />
+
+    <!-- 7. FOUNDER OFFER (no "standard price" / SAVE % anchor on purpose) -->
+    <section class="cp-section cp-offer" id="offer" aria-labelledby="cp-offer-h">
+      <div class="cp-offer-card">
+        <h2 id="cp-offer-h" class="cp-h2">Founder access</h2>
+        <div class="cp-spots" id="cp-spots" data-state={initialCapReached ? 'capped' : 'open'}>
+          {initialUnavailable ? (
+            <span>Founders access is limited to {FOUNDER_CAP} members</span>
+          ) : initialCapReached ? (
+            <span>All 500 founding spots are taken</span>
+          ) : initialShowNumber ? (
+            <span><strong>{initialRemaining}</strong> of {FOUNDER_CAP} founding spots remain</span>
+          ) : (
+            <span>Founding spots open</span>
+          )}
+        </div>
+        {deadline && (
+          <p class="cp-deadline">Founder rate open through {deadline}, or until 500 members.</p>
+        )}
+        <FounderCheckout placement="noticed" />
+      </div>
+      <p class="cp-offer-after"><a href="/bundle" class="cp-link" data-analytics="noticed_bundle_link">Want card draws too?</a></p>
+    </section>
+
+    <!-- 8. FAQ (wording from founders.astro) -->
+    <section class="cp-section" aria-labelledby="cp-faq-h">
+      <h2 id="cp-faq-h" class="cp-h2">Questions</h2>
+      <div class="cp-faq">
+        <details>
+          <summary>What happens after I pay?</summary>
+          <p>Your account is created automatically and premium is active immediately. You'll get an email within a few minutes with a link to set your password — sign in with the same email address and download the app.</p>
+        </details>
+        <details>
+          <summary>I already have the app</summary>
+          <p>Use the same email address at checkout. Premium attaches to your existing account — you won't end up with a duplicate, and everything you've already logged stays exactly where it is.</p>
+        </details>
+        <details>
+          <summary>Can I cancel?</summary>
+          <p>Cancel anytime from the app or your Stripe receipt — no phone call, no retention flow. Your data stays yours: full export is available, and permanent deletion is available on request. Nothing is sold to third parties.</p>
+        </details>
+        <details>
+          <summary>Do I have to be spiritual or religious?</summary>
+          <p>Not at all. Whisp is belief-aware, not belief-prescriptive — you choose which frameworks (if any) the AI draws on. Plenty of people use it purely as a pattern journal.</p>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <Footer />
+</div>
+
+<script>
+  // Re-fetch the live count on load, same as founders.astro.
+  // Keep in sync with FOUNDER_REVEAL_THRESHOLD in src/lib/founderCount.ts.
+  const FOUNDER_REVEAL_THRESHOLD = 25;
+  fetch('/api/founder-count')
+    .then((r) => r.json())
+    .then((data) => {
+      if (!data.available) return;
+      const pill = document.getElementById('cp-spots');
+      if (!pill) return;
+      if (data.capReached) {
+        pill.dataset.state = 'capped';
+        pill.innerHTML = '<span>All 500 founding spots are taken</span>';
+      } else if (typeof data.count === 'number' && data.count < FOUNDER_REVEAL_THRESHOLD) {
+        pill.dataset.state = 'open';
+        pill.innerHTML = '<span>Founding spots open</span>';
+      } else {
+        pill.dataset.state = 'open';
+        pill.innerHTML = `<span><strong>${data.remaining}</strong> of 500 founding spots remain</span>`;
+      }
+    })
+    .catch(() => {});
+</script>
+</MinimalLayout>

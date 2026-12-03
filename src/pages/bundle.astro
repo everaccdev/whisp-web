@@ -1,0 +1,126 @@
+---
+// /bundle — Whisp + Wealspring founder bundle landing page (Christmas 2026
+// Meta ads, "The Sage"). Static. Purchase happens on Wealspring's founders
+// page; this page hands off with ?product=bundle and the visitor's utm.
+import MinimalLayout from '../layouts/MinimalLayout.astro';
+import Footer from '../components/Footer.astro';
+import StoryScript from '../components/campaign/StoryScript.astro';
+import PhoneShot from '../components/campaign/PhoneShot.astro';
+import { CAMPAIGN, WEALSPRING_FALLBACK_URL, campaignImage } from '../lib/campaign';
+import '../styles/campaign.css';
+
+const handoffBase = CAMPAIGN.wealspringFoundersUrl || WEALSPRING_FALLBACK_URL;
+const handoff = new URL(handoffBase);
+handoff.searchParams.set('product', 'bundle');
+
+const hasWealspringDraw = !!campaignImage('wealspring-draw.webp');
+const sageShot = {
+  name: 'sage.webp',
+  alt: "Richard's Whisp sign log for the word \"Sage\", Tuesday, November 10, 2026. The reflection: on the school run a van pulled up with SAGE printed across its doors, within the same hour he had pulled The Sage, reversed, in Wealspring.",
+};
+---
+
+<MinimalLayout
+  title="Wealspring for the card. Whisp for the echo. · Founder bundle"
+  description="Draw a card in Wealspring and it comes home to your Whisp journal, next to your signs and dreams. Founder bundle: premium in both apps plus every Wealspring deck, $47.99/year."
+  ogUrl="https://getwhisp.app/bundle"
+>
+<StoryScript page="bundle" stories={['sage']} defaultStory="sage" />
+
+<div class="cp-page">
+  <div class="cp-wrap">
+    <header class="cp-topbar"><a href="/" class="cp-wordmark">✦ whisp</a></header>
+
+    <section class="cp-hero">
+      <div class="cp-hero-grid cp-hero-grid--solo">
+        <div class="cp-hero-text">
+          <p class="cp-eyebrow">WHISP + WEALSPRING</p>
+          <h1 class="cp-h1">I drew The Sage. An hour later, a van said SAGE.</h1>
+          <p class="cp-sub">Wealspring for the card. Whisp for the echo.</p>
+          <div class="cp-actions">
+            <a href="#bundle-offer" class="cp-btn">Get the founder bundle</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cp-story" aria-label="The story">
+      <div class="cp-beats">
+        <div class="cp-beat cp-beat--img">
+          <p class="cp-beat-text">My morning draw in Wealspring was The Sage.</p>
+          {hasWealspringDraw ? (
+            <PhoneShot name="wealspring-draw.webp" alt="The Sage, drawn in Wealspring." eager />
+          ) : (
+            <PhoneShot
+              name="the-dawning.webp"
+              caption="A Wealspring card, kept in Whisp"
+              alt="Richard's Whisp journal entry for a Wealspring card draw: The Dawning, reversed, Tuesday, November 10, 2026, with the card art and Whisp's reflection."
+              eager
+            />
+          )}
+        </div>
+        <div class="cp-beat">
+          <p class="cp-beat-text">On the school run, a van pulled up with SAGE across its doors.</p>
+        </div>
+        <div class="cp-beat cp-beat--img">
+          <p class="cp-beat-text cp-beat-text--lit">Because the card was already in my Whisp journal, Whisp put the two together.</p>
+          <PhoneShot name={sageShot.name} alt={sageShot.alt} />
+        </div>
+      </div>
+    </section>
+
+    <section class="cp-section cp-fit" aria-labelledby="cp-fit-h">
+      <h2 id="cp-fit-h" class="cp-h2">How the two fit</h2>
+      <p class="cp-fit-text">Wealspring holds decks from many traditions. Every card you keep comes home to your Whisp journal with its reflection, next to your signs and dreams.</p>
+      <p class="cp-fit-text cp-small">Each app has its own account; only the cards you send cross over.</p>
+    </section>
+
+    <section class="cp-section cp-offer" id="bundle-offer" aria-labelledby="cp-bundle-h">
+      <div class="cp-offer-card cp-center">
+        <h2 id="cp-bundle-h" class="cp-h2">Founder bundle</h2>
+        <p class="cp-bundle-what">Premium in Whisp and Wealspring, plus every Wealspring deck and expansion.</p>
+        <p class="cp-bundle-price"><span>$47.99</span>/year <em>or</em> <span>$5.99</span>/month</p>
+        <p class="cp-small cp-bundle-count">Counts toward the 500 founder spots.</p>
+        <a href={handoff.toString()} class="cp-btn" id="bundle-handoff" data-analytics="bundle_handoff_click">Get the founder bundle</a>
+        <p class="cp-small cp-bundle-fine">You'll finish checkout on Wealspring's founders page.</p>
+      </div>
+      <p class="cp-offer-after"><a href="/noticed" class="cp-link" data-analytics="bundle_just_whisp_link">Just Whisp?</a></p>
+    </section>
+  </div>
+
+  <Footer />
+</div>
+
+<script>
+  // Carry the visitor's utm to Wealspring: first-touch utm saved by
+  // Analytics.astro (whisp_utm), else whatever is on this URL.
+  const link = document.getElementById('bundle-handoff') as HTMLAnchorElement | null;
+  if (link) {
+    try {
+      const url = new URL(link.href);
+      const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+      let stored: Record<string, string> | null = null;
+      try { stored = JSON.parse(localStorage.getItem('whisp_utm') || 'null'); } catch (e) {}
+      // One source as a whole, never a per-key mix of two visits.
+      const here = new URLSearchParams(window.location.search);
+      const useStored = !!stored && keys.some((k) => stored![k]);
+      keys.forEach((k) => {
+        const v = useStored ? stored![k] : here.get(k);
+        if (v) url.searchParams.set(k, v);
+      });
+      link.href = url.toString();
+    } catch (e) {}
+  }
+</script>
+</MinimalLayout>
+
+<style>
+  .cp-fit { text-align: center; }
+  .cp-fit-text { max-width: 560px; margin: 0 auto 12px; font-size: 16px; line-height: 1.75; color: rgba(250, 248, 243, 0.72); }
+  .cp-bundle-what { font-size: 15.5px; line-height: 1.65; color: rgba(250, 248, 243, 0.75); margin-bottom: 18px; }
+  .cp-bundle-price { font-size: 14px; color: rgba(255, 255, 255, 0.6); margin-bottom: 6px; }
+  .cp-bundle-price span { font-family: var(--font-heading); font-size: 38px; color: #F0C040; }
+  .cp-bundle-price em { font-style: italic; margin: 0 6px; }
+  .cp-bundle-count { margin-bottom: 22px; }
+  .cp-bundle-fine { margin-top: 14px; }
+</style>

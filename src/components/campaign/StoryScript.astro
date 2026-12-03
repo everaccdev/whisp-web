@@ -1,0 +1,62 @@
+---
+// Story-variant switch for the campaign pages. Must be the FIRST thing in
+// the page body: it's a blocking inline script, so <html data-story> is set
+// before any variant below it is parsed or painted (no flash, no layout
+// shift). Every variant is rendered statically; each is wrapped in
+// <div class="sv" data-sv="<story>">, and the CSS generated here shows only
+// the matching one. No JS → the default variant (it carries .sv--default).
+//
+// Also sends website_campaign_landing_viewed once per page view.
+import { STORY_BY_UTM_CONTENT } from '../../lib/campaign';
+
+interface Props {
+  page: 'noticed' | 'get' | 'bundle';
+  stories: string[];
+  defaultStory: string;
+}
+const { page, stories, defaultStory } = Astro.props;
+
+// data-sv may list several stories ("numbers yearend"). display:contents
+// keeps the wrapper out of layout, so variants sit in their parent's grid.
+// Specificity: html[data-story="x"] .sv[data-sv~="x"] (0,3,1) beats
+// html[data-story] .sv--default (0,2,1).
+const css = [
+  '.sv{display:none}',
+  '.sv--default{display:contents}',
+  'html[data-story] .sv--default{display:none}',
+  ...stories.map((s) => `html[data-story="${s}"] .sv[data-sv~="${s}"]{display:contents}`),
+].join('\n');
+---
+
+<style is:inline set:html={css}></style>
+<script is:inline define:vars={{ page, stories, defaultStory, utmMap: STORY_BY_UTM_CONTENT }}>
+  (function () {
+    var story = defaultStory;
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var s = (params.get('s') || '').toLowerCase();
+      var fromUtm = utmMap[(params.get('utm_content') || '').toLowerCase()];
+      if (stories.indexOf(s) !== -1) story = s;
+      else if (fromUtm && stories.indexOf(fromUtm) !== -1) story = fromUtm;
+    } catch (e) {}
+    var html = document.documentElement;
+    html.setAttribute('data-story', story);
+
+    // Device for the store buttons on /get (same UA check as Analytics.astro).
+    var ua = navigator.userAgent || '';
+    var isAndroid = /Android/i.test(ua);
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    html.setAttribute('data-device', isAndroid ? 'android' : isIOS ? 'ios' : 'desktop');
+
+    // Same window.posthog existence guard MinimalLayout's share script uses.
+    // posthog is set by Analytics.astro's module script, which runs before
+    // DOMContentLoaded, so the check is made then rather than right now.
+    function send() {
+      if (window.posthog) {
+        window.posthog.capture('website_campaign_landing_viewed', { page: page, story: story });
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', send);
+    else send();
+  })();
+</script>
