@@ -29,13 +29,6 @@ export const STORY_BY_UTM_CONTENT: Record<string, string> = {
 // that yet: set to false and the beat reads "three different people".
 export const CAT_MENTIONS_GIRLFRIEND = true;
 
-// Founder prices. Same amounts founders.astro shows (its PRICE_COPY) and
-// that /api/checkout's Price IDs charge. Keep the three in step.
-export const FOUNDER_PRICES = {
-  annual: { amount: '$39.97', per: '/year' },
-  monthly: { amount: '$3.99', per: '/month' },
-};
-
 // Store links: same App Store URL as the homepage hero; Google Play differs
 // only in pcampaignid so installs from /get are attributable in Play Console.
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6777561873';

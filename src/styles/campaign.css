@@ -353,3 +353,4 @@ html[data-device="android"] .cp-store--android { min-width: 250px; }
   .cp-hero-grid--solo .cp-hero-text { margin: 0 auto; }
   .cp-hero .cp-hero-grid--solo .cp-actions { align-items: center; }
 }
+.cp-unavailable { text-align: center; font-size: 14px; line-height: 1.6; color: var(--cp-text-dim); }

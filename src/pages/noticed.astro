@@ -14,6 +14,7 @@ import HowItWorks from '../components/campaign/HowItWorks.astro';
 import PrivateByDefault from '../components/campaign/PrivateByDefault.astro';
 import { getFounderCount, FOUNDER_CAP, FOUNDER_REVEAL_THRESHOLD } from '../lib/founderCount';
 import { CAMPAIGN, CAT_MENTIONS_GIRLFRIEND, campaignImage, formatDeadline } from '../lib/campaign';
+import { founderPrices } from '../lib/stripePrices';
 import '../styles/campaign.css';
 
 // Live founder count — exactly as founders.astro does it.
@@ -24,6 +25,10 @@ const initialCapReached = founderStatus?.capReached ?? false;
 const initialUnavailable = founderStatus === null;
 const initialShowNumber = !initialUnavailable && !initialCapReached
   && initialCount !== null && initialCount >= FOUNDER_REVEAL_THRESHOLD;
+
+// Prices straight from the Stripe Prices /api/checkout charges. Null when
+// Stripe can't be read: the page then shows no price and no checkout.
+const prices = await founderPrices();
 
 type Shot = { name: string; alt: string };
 type Beat = { text: string; kind?: 'quote' | 'lit'; shot?: Shot };
@@ -107,7 +112,7 @@ const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadl
 
 <MinimalLayout
   title="What Whisp noticed · Whisp founder access"
-  description="A sign on its own is a moment. Whisp keeps your signs and dreams together and shows you what keeps coming back. Founder access: $39.97/year, capped at 500 members."
+  description={`A sign on its own is a moment. Whisp keeps your signs and dreams together and shows you what keeps coming back. Founder access${prices ? `: ${prices.annual.amount}${prices.annual.per}` : ''}, capped at 500 members.`}
   ogUrl="https://getwhisp.app/noticed"
 >
 <StoryScript page="noticed" stories={[...STORIES]} defaultStory={DEFAULT_STORY} />
@@ -191,7 +196,11 @@ const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadl
         {deadline && (
           <p class="cp-deadline">Founder rate open through {deadline}, or until 500 members.</p>
         )}
-        <FounderCheckout placement="noticed" />
+        {prices ? (
+          <FounderCheckout placement="noticed" prices={prices} />
+        ) : (
+          <p class="cp-unavailable">Founder checkout isn't available right now. Please try again in a few minutes.</p>
+        )}
       </div>
       <p class="cp-offer-after"><a href="/bundle" class="cp-link" data-analytics="noticed_bundle_link">Want card draws too?</a></p>
     </section>

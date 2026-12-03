@@ -11,12 +11,15 @@
 //   - request body to /api/checkout: { email, plan, utm } (utm = whisp_utm)
 //   - website_checkout_started event (here with an extra `placement`)
 //   - cap_reached handling: alert, then reload
-import { FOUNDER_PRICES } from '../lib/campaign';
+import type { PriceLabel } from '../lib/stripePrices';
 
 interface Props {
   placement: 'founders' | 'noticed';
+  // Read from Stripe by the page (lib/stripePrices founderPrices()). The
+  // page doesn't render this component when Stripe can't be read.
+  prices: { annual: PriceLabel; monthly: PriceLabel };
 }
-const { placement } = Astro.props;
+const { placement, prices } = Astro.props;
 ---
 
 <div class="fc" data-placement={placement}>
@@ -26,8 +29,8 @@ const { placement } = Astro.props;
   </div>
 
   <div class="fc-price-row">
-    <span class="fc-price" data-fc-price>{FOUNDER_PRICES.annual.amount}</span>
-    <span class="fc-per" data-fc-per>{FOUNDER_PRICES.annual.per}</span>
+    <span class="fc-price" data-fc-price>{prices.annual.amount}</span>
+    <span class="fc-per" data-fc-per>{prices.annual.per}</span>
   </div>
   <p class="fc-terms">Locked in while you stay subscribed &middot; cancel anytime</p>
 
@@ -49,7 +52,7 @@ const { placement } = Astro.props;
     Secure checkout via Stripe &middot; Your account is created automatically after payment &middot;
     You'll receive an email to set your password.
   </p>
-  <script type="application/json" data-fc-prices set:html={JSON.stringify(FOUNDER_PRICES)} />
+  <script type="application/json" data-fc-prices set:html={JSON.stringify(prices)} />
 </div>
 
 <script>

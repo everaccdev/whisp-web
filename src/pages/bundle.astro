@@ -1,17 +1,24 @@
 ---
 // /bundle — Whisp + Wealspring founder bundle landing page (Christmas 2026
-// Meta ads, "The Sage"). Static. Purchase happens on Wealspring's founders
-// page; this page hands off with ?product=bundle and the visitor's utm.
+// Meta ads, "The Sage"). Purchase happens on Wealspring's founders page;
+// this page hands off with ?product=bundle and the visitor's utm.
+// Server-rendered so the bundle price is read live from Stripe.
+export const prerender = false;
 import MinimalLayout from '../layouts/MinimalLayout.astro';
 import Footer from '../components/Footer.astro';
 import StoryScript from '../components/campaign/StoryScript.astro';
 import PhoneShot from '../components/campaign/PhoneShot.astro';
 import { CAMPAIGN, WEALSPRING_FALLBACK_URL, campaignImage } from '../lib/campaign';
+import { bundlePrices } from '../lib/stripePrices';
 import '../styles/campaign.css';
 
 const handoffBase = CAMPAIGN.wealspringFoundersUrl || WEALSPRING_FALLBACK_URL;
 const handoff = new URL(handoffBase);
 handoff.searchParams.set('product', 'bundle');
+
+// Null when Stripe can't be read: the price line is left out (Wealspring's
+// founders page shows its own prices at checkout).
+const prices = await bundlePrices();
 
 const hasWealspringDraw = !!campaignImage('wealspring-draw.webp');
 const sageShot = {
@@ -22,7 +29,7 @@ const sageShot = {
 
 <MinimalLayout
   title="Wealspring for the card. Whisp for the echo. · Founder bundle"
-  description="Draw a card in Wealspring and it comes home to your Whisp journal, next to your signs and dreams. Founder bundle: premium in both apps plus every Wealspring deck, $47.99/year."
+  description={`Draw a card in Wealspring and it comes home to your Whisp journal, next to your signs and dreams. Founder bundle: premium in both apps plus every Wealspring deck${prices ? `, ${prices.annual.amount}${prices.annual.per}` : ''}.`}
   ogUrl="https://getwhisp.app/bundle"
 >
 <StoryScript page="bundle" stories={['sage']} defaultStory="sage" />
@@ -79,7 +86,9 @@ const sageShot = {
       <div class="cp-offer-card cp-center">
         <h2 id="cp-bundle-h" class="cp-h2">Founder bundle</h2>
         <p class="cp-bundle-what">Premium in Whisp and Wealspring, plus every Wealspring deck and expansion.</p>
-        <p class="cp-bundle-price"><span>$47.99</span>/year <em>or</em> <span>$5.99</span>/month</p>
+        {prices && (
+          <p class="cp-bundle-price"><span>{prices.annual.amount}</span>{prices.annual.per} <em>or</em> <span>{prices.monthly.amount}</span>{prices.monthly.per}</p>
+        )}
         <p class="cp-small cp-bundle-count">Counts toward the 500 founder spots.</p>
         <a href={handoff.toString()} class="cp-btn" id="bundle-handoff" data-analytics="bundle_handoff_click">Get the founder bundle</a>
         <p class="cp-small cp-bundle-fine">You'll finish checkout on Wealspring's founders page.</p>
