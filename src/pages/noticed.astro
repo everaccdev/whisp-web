@@ -12,19 +12,18 @@ import PhoneShot from '../components/campaign/PhoneShot.astro';
 import SearchCantTell from '../components/campaign/SearchCantTell.astro';
 import HowItWorks from '../components/campaign/HowItWorks.astro';
 import PrivateByDefault from '../components/campaign/PrivateByDefault.astro';
-import { getFounderCount, FOUNDER_CAP, FOUNDER_REVEAL_THRESHOLD } from '../lib/founderCount';
+import HeroBg from '../components/campaign/HeroBg.astro';
+import TrustRow from '../components/campaign/TrustRow.astro';
+import StickyCta from '../components/campaign/StickyCta.astro';
+import FounderSpots from '../components/campaign/FounderSpots.astro';
+import PremiumIncludes from '../components/campaign/PremiumIncludes.astro';
+import { getFounderCount } from '../lib/founderCount';
 import { CAMPAIGN, CAT_MENTIONS_GIRLFRIEND, campaignImage, formatDeadline } from '../lib/campaign';
 import { founderPrices } from '../lib/stripePrices';
 import '../styles/campaign.css';
 
-// Live founder count — exactly as founders.astro does it.
+// Live founder count — same source as founders.astro (see FounderSpots).
 const founderStatus = await getFounderCount(import.meta.env.STRIPE_SECRET_KEY as string);
-const initialCount = founderStatus?.count ?? null;
-const initialRemaining = founderStatus?.remaining ?? null;
-const initialCapReached = founderStatus?.capReached ?? false;
-const initialUnavailable = founderStatus === null;
-const initialShowNumber = !initialUnavailable && !initialCapReached
-  && initialCount !== null && initialCount >= FOUNDER_REVEAL_THRESHOLD;
 
 // Prices straight from the Stripe Prices /api/checkout charges. Null when
 // Stripe can't be read: the page then shows no price and no checkout.
@@ -118,11 +117,12 @@ const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadl
 <StoryScript page="noticed" stories={[...STORIES]} defaultStory={DEFAULT_STORY} />
 
 <div class="cp-page">
-  <div class="cp-wrap">
-    <header class="cp-topbar"><a href="/" class="cp-wordmark">✦ whisp</a></header>
+  <header class="cp-topbar cp-topbar--over"><a href="/" class="cp-wordmark">✦ whisp</a></header>
 
-    <!-- 1. HERO -->
-    <section class="cp-hero">
+  <!-- 1. HERO -->
+  <section class="cp-hero cp-hero--photo" data-sticky-start>
+    <HeroBg name="window-dawn" position="center 60%" eager />
+    <div class="cp-wrap">
       <div class="cp-hero-grid">
         <div class="cp-hero-text">
           {STORIES.map((s) => (
@@ -132,10 +132,17 @@ const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadl
             </div>
           ))}
           <p class="cp-sub">The meaning isn't always in the sign itself. Sometimes, it's in how everything connects.</p>
+          {prices && (
+            <div class="cp-price-chip">
+              <span class="cp-price-chip-main"><strong>{prices.annual.amount}</strong>{prices.annual.per} founder rate</span>
+              <span class="cp-price-chip-save">Locked in while you stay subscribed &middot; or {prices.monthly.amount}{prices.monthly.per}</span>
+            </div>
+          )}
           <div class="cp-actions">
             <a href="#offer" class="cp-btn" data-analytics="noticed_hero_founder_cta">Get founder access</a>
             <a href="/get" class="cp-link" data-analytics="noticed_hero_try_free">Or try the app free</a>
           </div>
+          <TrustRow items={['Live on iOS and Android', 'Private by default', 'Cancel anytime']} />
         </div>
         <div class="cp-hero-media">
           {STORIES.map((s) => (
@@ -145,8 +152,10 @@ const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadl
           ))}
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
+  <div class="cp-wrap">
     <!-- 2. THE STORY -->
     <section class="cp-story" aria-label="The story">
       {STORIES.map((s) => (
@@ -169,30 +178,31 @@ const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadl
     <SearchCantTell />
     <HowItWorks />
 
-    <!-- 5. BEFORE THE YEAR CLOSES -->
-    <section class="cp-section cp-year" aria-labelledby="cp-year-h">
+  </div>
+
+  <!-- 5. BEFORE THE YEAR CLOSES (full-bleed band) -->
+  <section class="cp-band cp-year" aria-labelledby="cp-year-h">
+    <HeroBg name="looking-back" scrim="band" position="center 40%" />
+    <div class="cp-wrap">
+      <p class="cp-eyebrow cp-center">BEFORE THE YEAR CLOSES</p>
       <h2 id="cp-year-h" class="cp-h2">One entry is a moment. A year is a story.</h2>
       <p class="cp-year-text">The quiet days at the end of the year are when we look back. Start keeping the moments now. Next December, read the story.</p>
       <PhoneShot name={IMG.weave.name} alt={IMG.weave.alt} />
+    </div>
+  </section>
+
+  <div class="cp-wrap">
+    <section class="cp-section">
+      <PremiumIncludes />
     </section>
 
     <PrivateByDefault />
 
     <!-- 7. FOUNDER OFFER (no "standard price" / SAVE % anchor on purpose) -->
-    <section class="cp-section cp-offer" id="offer" aria-labelledby="cp-offer-h">
+    <section class="cp-section cp-offer" id="offer" aria-labelledby="cp-offer-h" data-sticky-stop>
       <div class="cp-offer-card">
         <h2 id="cp-offer-h" class="cp-h2">Founder access</h2>
-        <div class="cp-spots" id="cp-spots" data-state={initialCapReached ? 'capped' : 'open'}>
-          {initialUnavailable ? (
-            <span>Founders access is limited to {FOUNDER_CAP} members</span>
-          ) : initialCapReached ? (
-            <span>All 500 founding spots are taken</span>
-          ) : initialShowNumber ? (
-            <span><strong>{initialRemaining}</strong> of {FOUNDER_CAP} founding spots remain</span>
-          ) : (
-            <span>Founding spots open</span>
-          )}
-        </div>
+        <FounderSpots status={founderStatus} />
         {deadline && (
           <p class="cp-deadline">Founder rate open through {deadline}, or until 500 members.</p>
         )}
@@ -230,29 +240,10 @@ const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadl
   </div>
 
   <Footer />
+
+  <StickyCta note={prices ? `${prices.annual.amount}${prices.annual.per} · founder rate` : undefined}>
+    <a href="#offer" class="cp-btn cp-btn--sticky" data-analytics="noticed_sticky_cta">Get founder access</a>
+  </StickyCta>
 </div>
 
-<script>
-  // Re-fetch the live count on load, same as founders.astro.
-  // Keep in sync with FOUNDER_REVEAL_THRESHOLD in src/lib/founderCount.ts.
-  const FOUNDER_REVEAL_THRESHOLD = 25;
-  fetch('/api/founder-count')
-    .then((r) => r.json())
-    .then((data) => {
-      if (!data.available) return;
-      const pill = document.getElementById('cp-spots');
-      if (!pill) return;
-      if (data.capReached) {
-        pill.dataset.state = 'capped';
-        pill.innerHTML = '<span>All 500 founding spots are taken</span>';
-      } else if (typeof data.count === 'number' && data.count < FOUNDER_REVEAL_THRESHOLD) {
-        pill.dataset.state = 'open';
-        pill.innerHTML = '<span>Founding spots open</span>';
-      } else {
-        pill.dataset.state = 'open';
-        pill.innerHTML = `<span><strong>${data.remaining}</strong> of 500 founding spots remain</span>`;
-      }
-    })
-    .catch(() => {});
-</script>
 </MinimalLayout>

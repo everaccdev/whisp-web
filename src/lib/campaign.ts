@@ -12,6 +12,11 @@ export const CAMPAIGN = {
 // guessed founders URL.
 export const WEALSPRING_FALLBACK_URL = 'https://wealspring.web.app';
 
+// Wealspring's founders page doesn't yet read ?product=bundle (it always
+// opens on Wealspring alone), so /bundle tells people to choose
+// "Wealspring + Whisp" there. Set true once Wealspring preselects it.
+export const WEALSPRING_PRESELECTS_BUNDLE = false;
+
 // Ads set utm_content; ?s= wins when both are present.
 export const STORY_BY_UTM_CONTENT: Record<string, string> = {
   exit222: 'exit222',

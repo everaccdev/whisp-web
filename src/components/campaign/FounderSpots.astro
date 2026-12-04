@@ -1,0 +1,53 @@
+---
+// The live "founding spots" line, rendered and refreshed exactly as
+// founders.astro does it: server value first, then /api/founder-count on
+// load. Below FOUNDER_REVEAL_THRESHOLD it says "Founding spots open" rather
+// than show a low number. The bundle counts toward the same 500.
+import { FOUNDER_CAP, FOUNDER_REVEAL_THRESHOLD } from '../../lib/founderCount';
+
+interface Props {
+  status: { count: number; remaining: number; capReached: boolean } | null;
+}
+const { status } = Astro.props;
+const unavailable = status === null;
+const capped = status?.capReached ?? false;
+const showNumber = !unavailable && !capped && status!.count >= FOUNDER_REVEAL_THRESHOLD;
+---
+
+<div class="cp-spots" data-founder-spots data-state={capped ? 'capped' : 'open'}>
+  {unavailable ? (
+    <span>Founders access is limited to {FOUNDER_CAP} members</span>
+  ) : capped ? (
+    <span>All 500 founding spots are taken</span>
+  ) : showNumber ? (
+    <span><strong>{status!.remaining}</strong> of {FOUNDER_CAP} founding spots remain</span>
+  ) : (
+    <span>Founding spots open</span>
+  )}
+</div>
+
+<script>
+  // Keep in sync with FOUNDER_REVEAL_THRESHOLD in src/lib/founderCount.ts.
+  const FOUNDER_REVEAL_THRESHOLD = 25;
+  const pills = document.querySelectorAll<HTMLElement>('[data-founder-spots]');
+  if (pills.length) {
+    fetch('/api/founder-count')
+      .then((r) => r.json())
+      .then((data) => {
+        if (!data.available) return;
+        pills.forEach((pill) => {
+          if (data.capReached) {
+            pill.dataset.state = 'capped';
+            pill.innerHTML = '<span>All 500 founding spots are taken</span>';
+          } else if (typeof data.count === 'number' && data.count < FOUNDER_REVEAL_THRESHOLD) {
+            pill.dataset.state = 'open';
+            pill.innerHTML = '<span>Founding spots open</span>';
+          } else {
+            pill.dataset.state = 'open';
+            pill.innerHTML = `<span><strong>${data.remaining}</strong> of 500 founding spots remain</span>`;
+          }
+        });
+      })
+      .catch(() => {});
+  }
+</script>

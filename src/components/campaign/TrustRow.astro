@@ -1,0 +1,9 @@
+---
+// A short row of true, checkable reassurances under a call to action.
+interface Props { items: string[]; }
+const { items } = Astro.props;
+---
+
+<ul class="cp-trust">
+  {items.map((t) => <li><span aria-hidden="true">✓</span>{t}</li>)}
+</ul>

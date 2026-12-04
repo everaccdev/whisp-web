@@ -1,0 +1,36 @@
+---
+// Phone-only action bar. Appears once the hero has scrolled away and hides
+// again while the offer itself is on screen, so it never covers the form or
+// doubles up on a button the visitor can already see. Put
+// data-sticky-start on the hero and data-sticky-stop on the offer section.
+interface Props {
+  note?: string;   // small line above/beside the button, e.g. a real price
+}
+const { note } = Astro.props;
+---
+
+<div class="cp-sticky" data-sticky hidden>
+  {note && <span class="cp-sticky-note">{note}</span>}
+  <slot />
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-sticky]');
+  const start = document.querySelector('[data-sticky-start]');
+  const stops = document.querySelectorAll('[data-sticky-stop]');
+  if (bar && start && 'IntersectionObserver' in window) {
+    bar.hidden = false;
+    let pastStart = false;
+    const stopVisible = new Set<Element>();
+    const update = () => bar.classList.toggle('is-on', pastStart && stopVisible.size === 0);
+    new IntersectionObserver(([e]) => {
+      pastStart = !e.isIntersecting && e.boundingClientRect.top < 0;
+      update();
+    }).observe(start);
+    const stopObserver = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? stopVisible.add(e.target) : stopVisible.delete(e.target)));
+      update();
+    });
+    stops.forEach((s) => stopObserver.observe(s));
+  }
+</script>

@@ -9,9 +9,18 @@ import StoreButtons from '../components/campaign/StoreButtons.astro';
 import SearchCantTell from '../components/campaign/SearchCantTell.astro';
 import HowItWorks from '../components/campaign/HowItWorks.astro';
 import PrivateByDefault from '../components/campaign/PrivateByDefault.astro';
+import HeroBg from '../components/campaign/HeroBg.astro';
+import TrustRow from '../components/campaign/TrustRow.astro';
+import StickyCta from '../components/campaign/StickyCta.astro';
+import PremiumIncludes from '../components/campaign/PremiumIncludes.astro';
 import '../styles/campaign.css';
 
 const STORIES = ['dreams', 'signs'];
+// Mood photo behind each story's hero (decorative, see HeroBg).
+const HERO_BG: Record<string, { name: string; position: string }> = {
+  dreams: { name: 'dream', position: 'center 35%' },
+  signs: { name: 'ridge-birds', position: '70% 30%' },
+};
 const DEFAULT_STORY = 'dreams';
 
 const HERO = {
@@ -42,10 +51,15 @@ const HERO = {
 <StoryScript page="get" stories={STORIES} defaultStory={DEFAULT_STORY} />
 
 <div class="cp-page">
-  <div class="cp-wrap">
-    <header class="cp-topbar"><a href="/" class="cp-wordmark">✦ whisp</a></header>
+  <header class="cp-topbar cp-topbar--over"><a href="/" class="cp-wordmark">✦ whisp</a></header>
 
-    <section class="cp-hero">
+  <section class="cp-hero cp-hero--photo" data-sticky-start>
+    {STORIES.map((s) => (
+      <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+        <HeroBg name={HERO_BG[s].name} position={HERO_BG[s].position} eager={s === DEFAULT_STORY} />
+      </div>
+    ))}
+    <div class="cp-wrap">
       <div class="cp-hero-grid">
         <div class="cp-hero-text">
           {STORIES.map((s) => (
@@ -58,6 +72,7 @@ const HERO = {
           <p class="cp-price-note">
             Free to start. Premium: 14 days free, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.
           </p>
+          <TrustRow items={['Free to start', 'iOS and Android', 'Private by default']} />
         </div>
         <div class="cp-get-media">
           <p class="cp-shot-label cp-get-label">Example entries</p>
@@ -72,21 +87,35 @@ const HERO = {
           ))}
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
+  <div class="cp-wrap">
     <SearchCantTell />
     <HowItWorks />
+    <section class="cp-section">
+      <PremiumIncludes heading="What 14 days of Premium gets you" founder={false} />
+    </section>
     <PrivateByDefault />
+  </div>
 
-    <section class="cp-closing">
+  <section class="cp-band cp-closing" data-sticky-stop>
+    <HeroBg name="lake-sunrise" scrim="band" position="center 55%" />
+    <div class="cp-wrap">
       <h2 class="cp-h2">See what emerges when your dreams and signs are kept together.</h2>
       <StoreButtons />
-    </section>
+    </div>
+  </section>
 
+  <div class="cp-wrap">
     <p class="cp-bottom-link"><a href="/noticed" class="cp-link" data-analytics="get_founder_link">Prefer to lock in the founder rate?</a></p>
   </div>
 
   <Footer />
+
+  <StickyCta note="Free to start">
+    <StoreButtons />
+  </StickyCta>
 </div>
 </MinimalLayout>
 

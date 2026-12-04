@@ -2,134 +2,279 @@
 // /bundle — Whisp + Wealspring founder bundle landing page (Christmas 2026
 // Meta ads, "The Sage"). Purchase happens on Wealspring's founders page;
 // this page hands off with ?product=bundle and the visitor's utm.
-// Server-rendered so the bundle price is read live from Stripe.
+// Server-rendered so every price is read live from Stripe.
+//
+// Honesty rules this page follows: every amount comes from Stripe, and every
+// comparison is between offers on sale right now (the two founder plans
+// bought separately vs. the bundle). No countdown, no "sale", no "% off",
+// no "standard price". A deadline shows only if CAMPAIGN.founderDeadline is
+// set to a real date.
 export const prerender = false;
+
 import MinimalLayout from '../layouts/MinimalLayout.astro';
 import Footer from '../components/Footer.astro';
 import StoryScript from '../components/campaign/StoryScript.astro';
 import PhoneShot from '../components/campaign/PhoneShot.astro';
-import { CAMPAIGN, WEALSPRING_FALLBACK_URL, campaignImage } from '../lib/campaign';
-import { bundlePrices } from '../lib/stripePrices';
+import HeroBg from '../components/campaign/HeroBg.astro';
+import TrustRow from '../components/campaign/TrustRow.astro';
+import StickyCta from '../components/campaign/StickyCta.astro';
+import FounderSpots from '../components/campaign/FounderSpots.astro';
+import PremiumIncludes from '../components/campaign/PremiumIncludes.astro';
+import { CAMPAIGN, WEALSPRING_FALLBACK_URL, WEALSPRING_PRESELECTS_BUNDLE, formatDeadline } from '../lib/campaign';
+import { bundlePrices, founderPrices, wealspringFounderPrices, wealspringDecksValue, formatCents } from '../lib/stripePrices';
+import { getFounderCount } from '../lib/founderCount';
 import '../styles/campaign.css';
 
-const handoffBase = CAMPAIGN.wealspringFoundersUrl || WEALSPRING_FALLBACK_URL;
-const handoff = new URL(handoffBase);
+const [bundle, whisp, weal, decksValue, founderStatus] = await Promise.all([
+  bundlePrices(),
+  founderPrices(),
+  wealspringFounderPrices(),
+  wealspringDecksValue(),
+  getFounderCount(import.meta.env.STRIPE_SECRET_KEY as string),
+]);
+
+// "Bought separately" = the Whisp founder plan + the Wealspring founder plan,
+// both on sale now. Shown only when all three Prices were read and the
+// bundle really is cheaper.
+const sep = bundle && whisp && weal ? {
+  annual: whisp.annual.cents + weal.annual.cents,
+  monthly: whisp.monthly.cents + weal.monthly.cents,
+} : null;
+const saveAnnual = sep && bundle && sep.annual > bundle.annual.cents ? sep.annual - bundle.annual.cents : null;
+const saveMonthly = sep && bundle && sep.monthly > bundle.monthly.cents ? sep.monthly - bundle.monthly.cents : null;
+const cur = bundle?.annual.currency ?? 'usd';
+
+const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadline) : null;
+
+const handoff = new URL(CAMPAIGN.wealspringFoundersUrl || WEALSPRING_FALLBACK_URL);
 handoff.searchParams.set('product', 'bundle');
+const handoffNote = WEALSPRING_PRESELECTS_BUNDLE
+  ? "You'll finish checkout on Wealspring's founders page."
+  : "You'll finish checkout on Wealspring's founders page: choose Wealspring + Whisp there.";
 
-// Null when Stripe can't be read: the price line is left out (Wealspring's
-// founders page shows its own prices at checkout).
-const prices = await bundlePrices();
+// Real Wealspring card art (public files from Wealspring's own deck art),
+// one card from each paid deck.
+const DECK_CARDS = [
+  { file: 'gray-wolf', card: 'Gray Wolf', deck: 'Animal Symbolism' },
+  { file: 'amethyst', card: 'Amethyst', deck: 'Crystals & Stones' },
+  { file: 'the-childhood-home', card: 'The Childhood Home', deck: 'Dream Archetypes' },
+  { file: 'archangel-michael', card: 'Archangel Michael', deck: 'Angels & Sacred Messengers' },
+  { file: 'the-philosophers-stone', card: "The Philosopher's Stone", deck: 'Inner Alchemist' },
+  { file: 'rose', card: 'Rose', deck: 'The Language of Flowers' },
+  { file: 'the-open-heart', card: 'The Open Heart', deck: 'Love & Connection' },
+  { file: 'the-hidden-garden', card: 'The Hidden Garden', deck: 'Shadow Garden' },
+];
 
-const hasWealspringDraw = !!campaignImage('wealspring-draw.webp');
 const sageShot = {
   name: 'sage.webp',
   alt: "Richard's Whisp sign log for the word \"Sage\", Tuesday, November 10, 2026. The reflection: on the school run a van pulled up with SAGE printed across its doors, within the same hour he had pulled The Sage, reversed, in Wealspring.",
 };
+
+const description = `Draw a card in Wealspring and it comes home to your Whisp journal, next to your signs and dreams. Founder bundle: premium in both apps plus every Wealspring deck${bundle ? `, ${bundle.annual.amount}${bundle.annual.per}` : ''}.`;
 ---
 
 <MinimalLayout
   title="Wealspring for the card. Whisp for the echo. · Founder bundle"
-  description={`Draw a card in Wealspring and it comes home to your Whisp journal, next to your signs and dreams. Founder bundle: premium in both apps plus every Wealspring deck${prices ? `, ${prices.annual.amount}${prices.annual.per}` : ''}.`}
+  description={description}
   ogUrl="https://getwhisp.app/bundle"
 >
 <StoryScript page="bundle" stories={['sage']} defaultStory="sage" />
 
 <div class="cp-page">
-  <div class="cp-wrap">
-    <header class="cp-topbar"><a href="/" class="cp-wordmark">✦ whisp</a></header>
+  <header class="cp-topbar cp-topbar--over"><a href="/" class="cp-wordmark">✦ whisp</a></header>
 
-    <section class="cp-hero">
-      <div class="cp-hero-grid cp-hero-grid--solo">
+  <!-- HERO -->
+  <section class="cp-hero cp-hero--photo" data-sticky-start>
+    <HeroBg name="cards-dawn" position="center 70%" eager />
+    <div class="cp-wrap">
+      <div class="cp-hero-grid">
         <div class="cp-hero-text">
-          <p class="cp-eyebrow">WHISP + WEALSPRING</p>
+          <p class="cp-eyebrow">WHISP + WEALSPRING &middot; FOUNDER BUNDLE</p>
           <h1 class="cp-h1">I drew The Sage. An hour later, a van said SAGE.</h1>
           <p class="cp-sub">Wealspring for the card. Whisp for the echo.</p>
+
+          {bundle && (
+            <div class="cp-price-chip">
+              <span class="cp-price-chip-main"><strong>{bundle.annual.amount}</strong>{bundle.annual.per} for both apps</span>
+              {saveAnnual && <span class="cp-price-chip-save">{formatCents(saveAnnual, cur)} a year less than the two founder plans bought separately</span>}
+            </div>
+          )}
+
           <div class="cp-actions">
-            <a href="#bundle-offer" class="cp-btn">Get the founder bundle</a>
+            <a href={handoff.toString()} class="cp-btn" data-bundle-handoff data-analytics="bundle_handoff_click">Get the founder bundle</a>
+            <a href="#whats-inside" class="cp-link">See what's inside</a>
           </div>
+          <TrustRow items={['Premium in Whisp and Wealspring', 'Every Wealspring deck included', 'Cancel anytime']} />
+        </div>
+
+        <div class="cp-hero-media">
+          <figure class="cp-card cp-card--hero">
+            <img src="/images/campaign/wealspring/the-sage.webp" width="520" height="864" alt="The Sage card from Wealspring's Archetypes deck: a robed figure reads beside a starlit well while an owl spreads its wings across an open book. Keywords: knowledge, discernment and wisdom." fetchpriority="high" />
+            <figcaption>The Sage &middot; Wealspring, Archetypes deck</figcaption>
+          </figure>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
+  <div class="cp-wrap">
+    <!-- STORY -->
     <section class="cp-story" aria-label="The story">
-      <div class="cp-beats">
-        <div class="cp-beat cp-beat--img">
+      <div class="cp-timeline">
+        <div class="cp-timeline-step">
+          <span class="cp-timeline-n">Morning</span>
           <p class="cp-beat-text">My morning draw in Wealspring was The Sage.</p>
-          {hasWealspringDraw ? (
-            <PhoneShot name="wealspring-draw.webp" alt="The Sage, drawn in Wealspring." eager />
-          ) : (
-            <PhoneShot
-              name="the-dawning.webp"
-              caption="A Wealspring card, kept in Whisp"
-              alt="Richard's Whisp journal entry for a Wealspring card draw: The Dawning, reversed, Tuesday, November 10, 2026, with the card art and Whisp's reflection."
-              eager
-            />
-          )}
         </div>
-        <div class="cp-beat">
+        <div class="cp-timeline-step">
+          <span class="cp-timeline-n">An hour later</span>
           <p class="cp-beat-text">On the school run, a van pulled up with SAGE across its doors.</p>
         </div>
-        <div class="cp-beat cp-beat--img">
+        <div class="cp-timeline-step cp-timeline-step--lit">
+          <span class="cp-timeline-n">In Whisp</span>
           <p class="cp-beat-text cp-beat-text--lit">Because the card was already in my Whisp journal, Whisp put the two together.</p>
-          <PhoneShot name={sageShot.name} alt={sageShot.alt} />
         </div>
+      </div>
+      <div class="cp-story-shot">
+        <PhoneShot name={sageShot.name} alt={sageShot.alt} />
       </div>
     </section>
 
+    <!-- WHAT'S INSIDE -->
+    <section class="cp-section" id="whats-inside" aria-labelledby="cp-inside-h">
+      <p class="cp-eyebrow cp-center">ONE FOUNDER PRICE</p>
+      <h2 id="cp-inside-h" class="cp-h2">Two apps that talk to each other</h2>
+      <div class="cp-apps">
+        <div class="cp-app">
+          <p class="cp-app-name">Whisp Premium</p>
+          <p class="cp-app-what">Your signs, dreams and draws, kept together and read against your life.</p>
+          <PremiumIncludes heading="" compact />
+        </div>
+        <div class="cp-app">
+          <p class="cp-app-name">Wealspring Premium</p>
+          <p class="cp-app-what">Card readings from decks across many traditions.</p>
+          <ul class="cp-includes cp-includes--compact">
+            <li><span class="cp-includes-mark" aria-hidden="true">✦</span><div><strong>As many readings as you need</strong><span>Within fair use.</span></div></li>
+            <li><span class="cp-includes-mark" aria-hidden="true">✦</span><div><strong>Every premium deck and expansion</strong></div></li>
+            <li><span class="cp-includes-mark" aria-hidden="true">✦</span><div><strong>Your founders price, kept</strong></div></li>
+            <li><span class="cp-includes-mark" aria-hidden="true">✦</span><div><strong>Every card you keep comes home to Whisp</strong></div></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cp-decks">
+        <div class="cp-fan" role="list" aria-label="One card from each premium Wealspring deck">
+          {DECK_CARDS.map((c) => (
+            <figure class="cp-fan-card" role="listitem">
+              <img src={`/images/campaign/wealspring/${c.file}.webp`} width="300" height="498" loading="lazy" decoding="async" alt={`${c.card}, from Wealspring's ${c.deck} deck`} />
+            </figure>
+          ))}
+        </div>
+        <p class="cp-decks-line">
+          <strong>All 8 premium decks and 6 expansions</strong>, 392 cards in all, included.
+          {decksValue && <> Bought one by one, they come to {decksValue.amount}.</>}
+        </p>
+        <p class="cp-small cp-center">{DECK_CARDS.map((c) => c.deck).join(' · ')}</p>
+      </div>
+    </section>
+
+    <!-- PRICE COMPARISON -->
+    {bundle && sep && saveAnnual && (
+      <section class="cp-section" aria-labelledby="cp-compare-h">
+        <h2 id="cp-compare-h" class="cp-h2">One price for both</h2>
+        <div class="cp-compare">
+          <div class="cp-compare-row"><span>Whisp founders</span><span>{whisp!.annual.amount}{whisp!.annual.per}</span></div>
+          <div class="cp-compare-row"><span>Wealspring founders</span><span>{weal!.annual.amount}{weal!.annual.per}</span></div>
+          <div class="cp-compare-row cp-compare-row--sum"><span>Both, bought separately</span><span>{formatCents(sep.annual, cur)}{bundle.annual.per}</span></div>
+          <div class="cp-compare-row cp-compare-row--lit"><span>Founder bundle</span><span>{bundle.annual.amount}{bundle.annual.per}</span></div>
+          <p class="cp-compare-save">You keep {formatCents(saveAnnual, cur)} a year.</p>
+          {saveMonthly && (
+            <p class="cp-small cp-center">Monthly: {bundle.monthly.amount}{bundle.monthly.per}, against {formatCents(sep.monthly, cur)} for the two separately.</p>
+          )}
+        </div>
+      </section>
+    )}
+
+    <!-- HOW THE TWO FIT -->
     <section class="cp-section cp-fit" aria-labelledby="cp-fit-h">
       <h2 id="cp-fit-h" class="cp-h2">How the two fit</h2>
+      <div class="cp-flow" aria-hidden="true">
+        <span class="cp-flow-node">Draw in Wealspring</span>
+        <span class="cp-flow-arrow">→</span>
+        <span class="cp-flow-node">Keep the card</span>
+        <span class="cp-flow-arrow">→</span>
+        <span class="cp-flow-node cp-flow-node--lit">It lands in your Whisp journal</span>
+      </div>
       <p class="cp-fit-text">Wealspring holds decks from many traditions. Every card you keep comes home to your Whisp journal with its reflection, next to your signs and dreams.</p>
       <p class="cp-fit-text cp-small">Each app has its own account; only the cards you send cross over.</p>
     </section>
 
-    <section class="cp-section cp-offer" id="bundle-offer" aria-labelledby="cp-bundle-h">
+    <!-- OFFER -->
+    <section class="cp-section cp-offer" id="bundle-offer" aria-labelledby="cp-bundle-h" data-sticky-stop>
       <div class="cp-offer-card cp-center">
+        <p class="cp-eyebrow">FOR THE LONG EVENINGS AHEAD</p>
         <h2 id="cp-bundle-h" class="cp-h2">Founder bundle</h2>
+        <FounderSpots status={founderStatus} />
+        {deadline && <p class="cp-deadline">Founder rate open through {deadline}, or until 500 members.</p>}
         <p class="cp-bundle-what">Premium in Whisp and Wealspring, plus every Wealspring deck and expansion.</p>
-        {prices && (
-          <p class="cp-bundle-price"><span>{prices.annual.amount}</span>{prices.annual.per} <em>or</em> <span>{prices.monthly.amount}</span>{prices.monthly.per}</p>
+        {bundle && (
+          <p class="cp-bundle-price"><span>{bundle.annual.amount}</span>{bundle.annual.per} <em>or</em> <span>{bundle.monthly.amount}</span>{bundle.monthly.per}</p>
         )}
-        <p class="cp-small cp-bundle-count">Counts toward the 500 founder spots.</p>
-        <a href={handoff.toString()} class="cp-btn" id="bundle-handoff" data-analytics="bundle_handoff_click">Get the founder bundle</a>
-        <p class="cp-small cp-bundle-fine">You'll finish checkout on Wealspring's founders page.</p>
+        <p class="cp-small cp-bundle-count">Locked in while you stay subscribed &middot; cancel anytime &middot; counts toward the 500 founder spots.</p>
+        <a href={handoff.toString()} class="cp-btn cp-btn--wide" data-bundle-handoff data-analytics="bundle_handoff_click">Get the founder bundle</a>
+        <p class="cp-small cp-bundle-fine">{handoffNote}</p>
       </div>
       <p class="cp-offer-after"><a href="/noticed" class="cp-link" data-analytics="bundle_just_whisp_link">Just Whisp?</a></p>
+    </section>
+
+    <!-- FAQ -->
+    <section class="cp-section" aria-labelledby="cp-bfaq-h">
+      <h2 id="cp-bfaq-h" class="cp-h2">Questions</h2>
+      <div class="cp-faq">
+        <details>
+          <summary>How do Whisp and Wealspring connect?</summary>
+          <p>Wealspring has its own account. Nothing crosses between the two apps except the cards you send, and each card arrives in your Whisp journal with its reflection.</p>
+        </details>
+        <details>
+          <summary>Which email should I use?</summary>
+          <p>Use the email you sign in to Whisp and Wealspring with: premium goes to the account with that email in each app.</p>
+        </details>
+        <details>
+          <summary>Is the founder price really kept?</summary>
+          <p>The price you join at stays yours for as long as you stay subscribed.</p>
+        </details>
+        <details>
+          <summary>Can I cancel?</summary>
+          <p>Yes, anytime. <a href="https://billing.stripe.com/p/login/6oU3cueNia957wD15J5EY00" target="_blank" rel="noopener">Manage or cancel your subscription</a> with the email you checked out with.</p>
+        </details>
+      </div>
     </section>
   </div>
 
   <Footer />
+
+  <StickyCta note={bundle ? `${bundle.annual.amount}${bundle.annual.per} · both apps` : undefined}>
+    <a href={handoff.toString()} class="cp-btn cp-btn--sticky" data-bundle-handoff data-analytics="bundle_handoff_click">Get the bundle</a>
+  </StickyCta>
 </div>
 
 <script>
-  // Carry the visitor's utm to Wealspring: first-touch utm saved by
-  // Analytics.astro (whisp_utm), else whatever is on this URL.
-  const link = document.getElementById('bundle-handoff') as HTMLAnchorElement | null;
-  if (link) {
+  // Carry the visitor's utm to Wealspring on every hand-off button:
+  // first-touch utm saved by Analytics.astro (whisp_utm) as a whole, else
+  // whatever is on this URL. Never a per-key mix of two visits.
+  const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  let stored: Record<string, string> | null = null;
+  try { stored = JSON.parse(localStorage.getItem('whisp_utm') || 'null'); } catch (e) {}
+  const here = new URLSearchParams(window.location.search);
+  const useStored = !!stored && keys.some((k) => stored![k]);
+  document.querySelectorAll<HTMLAnchorElement>('[data-bundle-handoff]').forEach((link) => {
     try {
       const url = new URL(link.href);
-      const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
-      let stored: Record<string, string> | null = null;
-      try { stored = JSON.parse(localStorage.getItem('whisp_utm') || 'null'); } catch (e) {}
-      // One source as a whole, never a per-key mix of two visits.
-      const here = new URLSearchParams(window.location.search);
-      const useStored = !!stored && keys.some((k) => stored![k]);
       keys.forEach((k) => {
         const v = useStored ? stored![k] : here.get(k);
         if (v) url.searchParams.set(k, v);
       });
       link.href = url.toString();
     } catch (e) {}
-  }
+  });
 </script>
 </MinimalLayout>
-
-<style>
-  .cp-fit { text-align: center; }
-  .cp-fit-text { max-width: 560px; margin: 0 auto 12px; font-size: 16px; line-height: 1.75; color: rgba(250, 248, 243, 0.72); }
-  .cp-bundle-what { font-size: 15.5px; line-height: 1.65; color: rgba(250, 248, 243, 0.75); margin-bottom: 18px; }
-  .cp-bundle-price { font-size: 14px; color: rgba(255, 255, 255, 0.6); margin-bottom: 6px; }
-  .cp-bundle-price span { font-family: var(--font-heading); font-size: 38px; color: #F0C040; }
-  .cp-bundle-price em { font-style: italic; margin: 0 6px; }
-  .cp-bundle-count { margin-bottom: 22px; }
-  .cp-bundle-fine { margin-top: 14px; }
-</style>

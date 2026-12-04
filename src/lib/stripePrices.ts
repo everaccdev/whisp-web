@@ -17,13 +17,22 @@ function stripe(): Stripe | null {
   return client;
 }
 
-export type PriceLabel = { amount: string; per: string };
+// cents/currency are there so pages can do honest arithmetic on real
+// prices (e.g. "bought separately" totals) instead of typing results in.
+export type PriceLabel = { amount: string; per: string; cents: number; currency: string };
+
+export function formatCents(cents: number, currency = 'usd'): string {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
+}
 
 function label(p: Stripe.Price | null): PriceLabel | null {
   if (!p || p.unit_amount == null) return null;
-  const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: p.currency.toUpperCase() })
-    .format(p.unit_amount / 100);
-  return { amount, per: p.recurring ? `/${p.recurring.interval}` : '' };
+  return {
+    amount: formatCents(p.unit_amount, p.currency),
+    per: p.recurring ? `/${p.recurring.interval}` : '',
+    cents: p.unit_amount,
+    currency: p.currency,
+  };
 }
 
 async function cached(cacheKey: string, load: (s: Stripe) => Promise<Stripe.Price | null>) {
@@ -69,4 +78,40 @@ export async function bundlePrices() {
     priceLabelByLookupKey('bundle_founders_monthly'),
   ]);
   return annual && monthly ? { annual, monthly } : null;
+}
+
+// Wealspring founders (Wealspring alone), sold on Wealspring's site.
+// Same lookup keys as Wealspring's lib/catalog.ts FOUNDERS_PRODUCTS.
+export async function wealspringFounderPrices() {
+  const [annual, monthly] = await Promise.all([
+    priceLabelByLookupKey('wealspring_founders_annual'),
+    priceLabelByLookupKey('wealspring_founders_monthly'),
+  ]);
+  return annual && monthly ? { annual, monthly } : null;
+}
+
+// Every paid Wealspring deck and expansion, by the lookup keys in
+// Wealspring's lib/catalog.ts. Founders (Wealspring alone or the bundle) get
+// all of them; this is what they'd cost bought one by one. Update this list
+// if Wealspring adds a paid deck or expansion.
+export const WEALSPRING_PAID_DECKS = [
+  'deck_dream_archetypes', 'deck_animal_symbolism', 'deck_crystals_stones', 'deck_sacred_messengers',
+  'deck_inner_alchemist', 'deck_language_of_flowers', 'deck_love_connection', 'deck_shadow_garden',
+];
+export const WEALSPRING_PAID_EXPANSIONS = [
+  'expansion_hidden_light', 'expansion_sacred_presence', 'expansion_desert_canyon',
+  'expansion_woodlands_backyards', 'expansion_mountains_high_country', 'expansion_hidden_treasures',
+];
+
+export async function wealspringDecksValue() {
+  const keys = [...WEALSPRING_PAID_DECKS, ...WEALSPRING_PAID_EXPANSIONS];
+  const labels = await Promise.all(keys.map(priceLabelByLookupKey));
+  if (labels.some((l) => !l)) return null; // one missing Price = no total, never a partial one
+  const cents = labels.reduce((sum, l) => sum + l!.cents, 0);
+  return {
+    amount: formatCents(cents, labels[0]!.currency),
+    cents,
+    decks: WEALSPRING_PAID_DECKS.length,
+    expansions: WEALSPRING_PAID_EXPANSIONS.length,
+  };
 }

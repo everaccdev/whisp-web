@@ -1,0 +1,34 @@
+---
+// What Whisp Premium includes. Wording taken from founders.astro's
+// "What changes with premium" list, so the claims match the founders page.
+interface Props {
+  heading?: string;
+  compact?: boolean;   // short list, for the bundle's two-app comparison
+  founder?: boolean;   // false drops the founders-only line (for the /get trial)
+}
+const { heading = 'What founder access includes', compact = false, founder = true } = Astro.props;
+
+const ALL = [
+  { t: 'Every sign gets a reflection', d: 'Never rationed to a handful a month.' },
+  { t: 'See further back than 90 days', d: 'Free shows you a window. Founders see the whole span — and the connections only visible across it.' },
+  { t: 'See the threads between them', d: 'Weekly reflections that draw your signs, dreams and entries into one picture.' },
+  { t: 'Dreams explored in depth', d: 'Archetypes, recurring symbols, and how they echo what you notice awake.' },
+  { t: 'A picture for what a sign evokes', d: 'AI-generated imagery, not a stock icon.' },
+  { t: 'Celestial & sacred context', d: "Moon phase, retrogrades, and scripture that speaks to the moment — if that's part of how you see things." },
+  { t: 'Everything we ship next', d: "Included, not upsold separately — for as long as you're a founder." },
+];
+const pool = founder
+  ? ALL
+  : ALL.slice(0, 6).map((i) => ({ ...i, d: i.d.replace('Founders see', 'Premium shows') }));
+const items = compact ? pool.filter((i) => [0, 1, 2, 3, 6].includes(ALL.indexOf(i))) : pool;
+---
+
+{heading && <h2 class="cp-h2">{heading}</h2>}
+<ul class:list={['cp-includes', { 'cp-includes--compact': compact }]}>
+  {items.map((i) => (
+    <li>
+      <span class="cp-includes-mark" aria-hidden="true">✦</span>
+      <div><strong>{i.t}</strong>{!compact && <span>{i.d}</span>}</div>
+    </li>
+  ))}
+</ul>
