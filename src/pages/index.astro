@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import { ACTIVE_HERO_VARIANT, HERO_VARIANTS, HERO_SPLIT_IDS } from '../lib/heroContent';
 import WhispGlyph from '../components/whisp-glyphs/WhispGlyph.astro';
 import WhispDivider from '../components/whisp-glyphs/WhispDivider.astro';
+import { founderPrices } from '../lib/stripePrices';
 // ACTIVE_HERO_VARIANT is still what's server-rendered — the no-JS /
 // first-paint default, same role the App Store link plays for the CTA
 // below. The actual 3-way split now happens client-side (see the
@@ -12,6 +13,12 @@ import WhispDivider from '../components/whisp-glyphs/WhispDivider.astro';
 // reveals it, so there's no flash for the ~2/3 of visitors not on the
 // default. HERO_VARIANTS is passed into that script via define:vars.
 const hero = ACTIVE_HERO_VARIANT;
+
+// Founder prices for the pricing section, read from Stripe at BUILD time
+// (this page is prerendered): a Stripe price change shows after the next
+// deploy. Null if the build can't read Stripe; the price line is then left out.
+const founder = await founderPrices();
+const short = (per: string) => per.replace('/month', '/mo').replace('/year', '/yr');
 ---
 
 <Base>
@@ -1035,10 +1042,12 @@ const hero = ACTIVE_HERO_VARIANT;
         <div class="pricing-card pricing-card--featured">
           <div class="pricing-badge">Founding Member</div>
           <div class="pricing-tier">Premium</div>
-          <div class="pricing-price">
-            <span class="price-amount">$3.99</span>
-            <span class="price-period">/mo &nbsp;·&nbsp; or $39.97/yr</span>
-          </div>
+          {founder && (
+            <div class="pricing-price">
+              <span class="price-amount">{founder.monthly.amount}</span>
+              <span class="price-period">{short(founder.monthly.per)} &nbsp;·&nbsp; or {founder.annual.amount}{short(founder.annual.per)}</span>
+            </div>
+          )}
           <p class="pricing-note">Founder rate — regularly $7.99/mo. Locked in for as long as you stay subscribed.</p>
           <ul class="pricing-features">
             <li>✓ Everything in Free</li>
