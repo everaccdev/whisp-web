@@ -86,7 +86,7 @@ const description = `${featured ? `${featured} deal. ` : ''}Draw a card in Weals
 
   <!-- HERO -->
   <section class="cp-hero cp-hero--photo" data-sticky-start>
-    <HeroBg name="cards-dawn" position="center 70%" eager />
+    <HeroBg name="journal-dusk" position="center 70%" eager />
     <div class="cp-wrap">
       <div class="cp-hero-grid">
         <div class="cp-hero-text">
@@ -191,8 +191,12 @@ const description = `${featured ? `${featured} deal. ` : ''}Draw a card in Weals
       </section>
     )}
 
-    <!-- HOW THE TWO FIT -->
-    <section class="cp-section cp-fit" aria-labelledby="cp-fit-h">
+  </div>
+
+  <!-- HOW THE TWO FIT (full-bleed band) -->
+  <section class="cp-band cp-fit" aria-labelledby="cp-fit-h">
+    <HeroBg name="spread-dusk" scrim="band" position="center 60%" />
+    <div class="cp-wrap">
       <h2 id="cp-fit-h" class="cp-h2">How the two fit</h2>
       <div class="cp-flow" aria-hidden="true">
         <span class="cp-flow-node">Draw in Wealspring</span>
@@ -203,7 +207,10 @@ const description = `${featured ? `${featured} deal. ` : ''}Draw a card in Weals
       </div>
       <p class="cp-fit-text">Wealspring holds decks from many traditions. Every card you keep comes home to your Whisp journal with its reflection, next to your signs and dreams.</p>
       <p class="cp-fit-text cp-small">Each app has its own account; only the cards you send cross over.</p>
-    </section>
+    </div>
+  </section>
+
+  <div class="cp-wrap">
 
     <!-- OFFER -->
     <section class="cp-section cp-offer" id="bundle-offer" aria-labelledby="cp-bundle-h" data-sticky-stop>
