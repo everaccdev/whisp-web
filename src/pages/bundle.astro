@@ -19,7 +19,7 @@ import HeroBg from '../components/campaign/HeroBg.astro';
 import TrustRow from '../components/campaign/TrustRow.astro';
 import StickyCta from '../components/campaign/StickyCta.astro';
 import FounderSpots from '../components/campaign/FounderSpots.astro';
-import { WHISP_FEATURES, WEALSPRING_FEATURES } from '../lib/bundleFeatures';
+import { WHISP_FEATURES, WEALSPRING_FEATURES, WHISP_HIGHLIGHTS, WEALSPRING_HIGHLIGHTS, featureCount } from '../lib/bundleFeatures';
 import { CAMPAIGN, WEALSPRING_FALLBACK_URL, WEALSPRING_PRESELECTS_BUNDLE, formatDeadline } from '../lib/campaign';
 import { bundlePrices, founderPrices, wealspringFounderPrices, wealspringDecksValue, formatCents } from '../lib/stripePrices';
 import { getFounderCount } from '../lib/founderCount';
@@ -140,22 +140,30 @@ const description = `${featured ? `${featured} deal. ` : ''}Draw a card in Weals
       <p class="cp-inside-lead">Everything in both apps, at one founder price.</p>
       <div class="cp-apps cp-apps--full">
         {[
-          { name: 'Whisp', logo: null, role: 'Your signs, dreams and draws, kept together and read against your life.', groups: WHISP_FEATURES },
-          { name: 'Wealspring', logo: '/images/campaign/wealspring/wealspring-logo.svg', role: 'Bring a question. Draw a card from the cards of every tradition.', groups: WEALSPRING_FEATURES },
+          { name: 'Whisp', logo: null, role: 'Your signs, dreams and draws, kept together and read against your life.', highlights: WHISP_HIGHLIGHTS, groups: WHISP_FEATURES },
+          { name: 'Wealspring', logo: '/images/campaign/wealspring/wealspring-logo.svg', role: 'Bring a question. Draw a card from the cards of every tradition.', highlights: WEALSPRING_HIGHLIGHTS, groups: WEALSPRING_FEATURES },
         ].map((app) => (
           <div class="cp-app">
             <p class="cp-app-name">{app.logo ? <img class="cp-app-logo" src={app.logo} width="168" height="56" alt={app.name} /> : app.name} <span>Premium</span></p>
             <p class="cp-app-what">{app.role}</p>
-            {app.groups.map((g) => (
-              <div class="cp-feat-group">
-                <p class="cp-feat-title">{g.title}</p>
-                <ul class="cp-includes cp-includes--compact">
-                  {g.items.map((i) => (
-                    <li><span class="cp-includes-mark" aria-hidden="true">✦</span><div><strong>{i.t}</strong>{i.d && <span>{i.d}</span>}</div></li>
-                  ))}
-                </ul>
+            <ol class="cp-highlights">
+              {app.highlights.map((h) => (
+                <li><strong>{h.t}</strong>{h.d && <span>{h.d}</span>}</li>
+              ))}
+            </ol>
+            <details class="cp-allfeat">
+              <summary>See all {featureCount(app.groups)} {app.name} features</summary>
+              <div class="cp-allfeat-groups">
+                {app.groups.map((g) => (
+                  <div class="cp-allfeat-group">
+                    <p class="cp-feat-title">{g.title}</p>
+                    <ul>
+                      {g.items.map((i) => <li title={i.d}>{i.t}</li>)}
+                    </ul>
+                  </div>
+                ))}
               </div>
-            ))}
+            </details>
           </div>
         ))}
       </div>
