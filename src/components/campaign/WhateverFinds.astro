@@ -1,0 +1,53 @@
+---
+// "Whatever finds you" — a strip of the kinds of things people stop for,
+// after the recognition beat on /start. Mood art (decorative, so alt="";
+// the caption carries the meaning). Swipes on phones, a row on desktop.
+interface Tile { src: string; caption: string }
+interface Props {
+  heading: string;
+  lead: string;
+  tiles: Tile[];
+}
+const { heading, lead, tiles } = Astro.props;
+---
+<section class="cp-section cp-finds" aria-labelledby="cp-finds-h">
+  <h2 id="cp-finds-h" class="cp-h2">{heading}</h2>
+  <p class="cp-finds-lead">{lead}</p>
+  <ul class="cp-finds-row">
+    {tiles.map((t) => (
+      <li>
+        <img src={t.src} alt="" width="600" height="1066" loading="lazy" decoding="async" />
+        <span>{t.caption}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .cp-finds { text-align: center; }
+  .cp-finds-lead { max-width: 560px; margin: 12px auto 28px; color: var(--cream-dim); line-height: 1.7; }
+  .cp-finds-row {
+    list-style: none;
+    display: flex;
+    gap: 12px;
+    padding: 0 22px 6px;
+    margin: 0 -22px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .cp-finds-row::-webkit-scrollbar { display: none; }
+  .cp-finds-row li { position: relative; flex: 0 0 44vw; max-width: 200px; scroll-snap-align: center; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); }
+  .cp-finds-row img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; }
+  .cp-finds-row span {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 36px 12px 14px;
+    background: linear-gradient(180deg, transparent, rgba(5, 8, 20, 0.92));
+    font-family: var(--font-heading); font-style: italic; font-size: 17px; line-height: 1.3; color: var(--cream);
+  }
+  @media (min-width: 900px) {
+    .cp-finds-row { justify-content: center; overflow: visible; margin: 0; padding: 0; gap: 16px; }
+    .cp-finds-row li { flex: 1 1 0; max-width: 170px; }
+    .cp-finds-row li:nth-child(even) { transform: translateY(22px); }
+  }
+</style>

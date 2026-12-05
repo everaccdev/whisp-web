@@ -23,6 +23,8 @@ import PremiumIncludes from '../components/campaign/PremiumIncludes.astro';
 import Recognition from '../components/campaign/Recognition.astro';
 import Journey from '../components/campaign/Journey.astro';
 import TrialFaq from '../components/campaign/TrialFaq.astro';
+import WhateverFinds from '../components/campaign/WhateverFinds.astro';
+import Lenses from '../components/campaign/Lenses.astro';
 import '../styles/campaign.css';
 
 const IMG = {
@@ -33,10 +35,29 @@ const IMG = {
   pattern: { name: 'pattern-444-555.webp', alt: "Whisp Pattern Story: \"Stability and change have been showing up in the same breath, 19 times in three days or less.\" Across 27 sightings of 444 and 36 of 555, they appeared within three days of each other 19 times." },
 };
 
+const ART = '/images/campaign/start';
 const STEPS = [
-  { when: 'THE FIRST TIME', text: 'A number on a highway sign. An animal where it shouldn’t be. Log it in seconds, with what was on your mind, and Whisp writes a reflection on it against what’s really going on for you.', shot: IMG.exit222 },
-  { when: 'THE NEXT DAY', text: 'A black cat crosses in front of the car and stops to look up. That afternoon, two people tell you the same thing: slow down. Whisp puts the three together.', shot: IMG.slowDown },
-  { when: 'OVER THE MONTHS', text: 'When something truly repeats, Whisp tells you, with the evidence. And when there isn’t a pattern yet, it says so.', shot: IMG.pattern },
+  { when: 'THE FIRST TIME', text: 'A number on a highway sign. An animal where it shouldn’t be. Log it in seconds, with what was on your mind, and Whisp writes a reflection on it against what’s really going on for you.', shot: IMG.exit222, scene: { src: `${ART}/scene-drive.webp`, position: 'center 40%' } },
+  { when: 'THE NEXT DAY', text: 'A black cat crosses in front of the car and stops to look up. That afternoon, two people tell you the same thing: slow down. Whisp puts the three together.', shot: IMG.slowDown, scene: { src: `${ART}/scene-street.webp`, position: '30% center' } },
+  { when: 'OVER THE MONTHS', text: 'When something truly repeats, Whisp tells you, with the evidence: how often, how close together, and what it might mean. And when there isn’t a pattern yet, it says so.', image: { src: `${ART}/pattern-scene.webp`, alt: 'A Whisp Pattern Story on two phones: “222 and 333 have been showing up close to each other with enough consistency to suggest something worth paying quiet attention to.” Eight times, within three days of each other, with what to notice next.', width: 1400, height: 1050 } },
+];
+
+const FINDS = [
+  { src: `${ART}/owl.webp`, caption: 'An owl, at the same hour' },
+  { src: `${ART}/fox.webp`, caption: 'A fox that doesn’t run' },
+  { src: `${ART}/raven.webp`, caption: 'A raven, again' },
+  { src: `${ART}/luna-moth.webp`, caption: 'Something you’ve never seen before' },
+  { src: `${ART}/dragonfly.webp`, caption: 'A dragonfly that won’t leave' },
+  { src: `${ART}/sea-turtle.webp`, caption: 'A dream you can’t shake' },
+];
+
+const LENSES = [
+  { src: `${ART}/lens-archetype.webp`, name: 'Archetype reflection' },
+  { src: `${ART}/lens-shadow.webp`, name: 'Shadow reflection' },
+  { src: `${ART}/lens-scripture.webp`, name: 'Sacred passage' },
+  { src: `${ART}/lens-tarot.webp`, name: 'Tarot pull' },
+  { src: `${ART}/lens-iching.webp`, name: 'Hexagram of the day' },
+  { src: `${ART}/lens-places.webp`, name: 'Places' },
 ];
 ---
 
@@ -89,8 +110,18 @@ const STEPS = [
   />
 
   <div class="cp-wrap">
+    <WhateverFinds
+      heading="Whatever finds you"
+      lead="Numbers, animals, feathers, songs, dreams, a word that keeps turning up. If it stopped you, it belongs in Whisp."
+      tiles={FINDS}
+    />
     <SearchCantTell />
     <Journey heading="What it’s like with Whisp" steps={STEPS} />
+    <Lenses
+      heading="Read it the way you see the world"
+      lead="Every entry gets a reflection, through the beliefs and traditions you choose. Go further with the tools that speak to you."
+      lenses={LENSES}
+    />
     <HowItWorks />
     <section class="cp-section cp-free">
       <h2 class="cp-h2">Free to start. Premium free for 14 days.</h2>
