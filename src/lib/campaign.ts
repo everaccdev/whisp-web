@@ -11,10 +11,9 @@ export const CAMPAIGN = {
   wealspringFoundersUrl: (import.meta.env.PUBLIC_WEALSPRING_FOUNDERS_URL as string | undefined) ?? '',
 };
 
-// Where /bundle hands off when PUBLIC_WEALSPRING_FOUNDERS_URL is unset.
-// Deliberately the known Wealspring app domain (used on /updates), not a
-// guessed founders URL.
-export const WEALSPRING_FALLBACK_URL = 'https://wealspring.web.app';
+// Where /bundle hands off when PUBLIC_WEALSPRING_FOUNDERS_URL is unset:
+// Wealspring's founders page, which sells "Wealspring + Whisp".
+export const WEALSPRING_FALLBACK_URL = 'https://wealspring.app/founders';
 
 // Wealspring's founders page doesn't yet read ?product=bundle (it always
 // opens on Wealspring alone), so /bundle tells people to choose

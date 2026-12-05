@@ -677,3 +677,11 @@ html[data-device="desktop"] .cp-sticky, html:not([data-device]) .cp-sticky { dis
 .cp-feat-group { padding: 16px 0; border-top: 0.5px solid var(--cp-line); }
 .cp-feat-title { font-size: 10.5px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; color: var(--cp-violet); margin-bottom: 12px; }
 .cp-apps--full .cp-includes--compact span:not(.cp-includes-mark) { font-size: 13.5px; }
+
+/* Wealspring logo (gold on transparent; its viewBox carries padding, so
+   negative margins pull it level with the text around it). */
+.cp-app-logo { display: inline-block; height: 56px; width: auto; vertical-align: middle; margin: -12px -8px -12px -14px; }
+.cp-lockup { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 6px; }
+.cp-lockup-whisp { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 300; font-size: 26px; color: rgba(255, 248, 235, 0.85); letter-spacing: 0.05em; }
+.cp-lockup-plus { font-size: 18px; color: var(--gold-light); margin: 0 2px 0 8px; }
+.cp-lockup img { height: 50px; width: auto; margin: 0 -10px 0 -8px; }

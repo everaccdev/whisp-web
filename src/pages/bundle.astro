@@ -138,11 +138,11 @@ const description = `${featured ? `${featured} deal. ` : ''}Draw a card in Weals
       <p class="cp-inside-lead">Everything in both apps, at one founder price.</p>
       <div class="cp-apps cp-apps--full">
         {[
-          { name: 'Whisp', role: 'Your signs, dreams and draws, kept together and read against your life.', groups: WHISP_FEATURES },
-          { name: 'Wealspring', role: 'Bring a question. Draw a card from the cards of every tradition.', groups: WEALSPRING_FEATURES },
+          { name: 'Whisp', logo: null, role: 'Your signs, dreams and draws, kept together and read against your life.', groups: WHISP_FEATURES },
+          { name: 'Wealspring', logo: '/images/campaign/wealspring/wealspring-logo.svg', role: 'Bring a question. Draw a card from the cards of every tradition.', groups: WEALSPRING_FEATURES },
         ].map((app) => (
           <div class="cp-app">
-            <p class="cp-app-name">{app.name} <span>Premium</span></p>
+            <p class="cp-app-name">{app.logo ? <img class="cp-app-logo" src={app.logo} width="168" height="56" alt={app.name} /> : app.name} <span>Premium</span></p>
             <p class="cp-app-what">{app.role}</p>
             {app.groups.map((g) => (
               <div class="cp-feat-group">
@@ -209,6 +209,7 @@ const description = `${featured ? `${featured} deal. ` : ''}Draw a card in Weals
     <section class="cp-section cp-offer" id="bundle-offer" aria-labelledby="cp-bundle-h" data-sticky-stop>
       <div class="cp-offer-card cp-center">
         <p class="cp-eyebrow">{featured ? `THIS ${featured.toUpperCase()}'S FEATURED DEAL` : 'FOR THE LONG EVENINGS AHEAD'}</p>
+        <p class="cp-lockup" aria-label="Whisp and Wealspring"><span class="cp-lockup-whisp" aria-hidden="true">✦ whisp</span><span class="cp-lockup-plus" aria-hidden="true">+</span><img src="/images/campaign/wealspring/wealspring-logo.svg" width="150" height="50" alt="" /></p>
         <h2 id="cp-bundle-h" class="cp-h2">Founder bundle</h2>
         <FounderSpots status={founderStatus} />
         {deadline && <p class="cp-deadline">Founder rate open through {deadline}, or until 500 members.</p>}
