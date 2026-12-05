@@ -495,15 +495,16 @@ html[data-device="android"] .cp-store--android { min-width: 250px; }
   border-radius: 8px;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
-.cp-fan-card:nth-child(1) { transform: rotate(-16deg) translateY(32px); }
-.cp-fan-card:nth-child(2) { transform: rotate(-12deg) translateY(18px); }
-.cp-fan-card:nth-child(3) { transform: rotate(-8deg) translateY(8px); }
-.cp-fan-card:nth-child(4) { transform: rotate(-4deg) translateY(2px); z-index: 2; }
-.cp-fan-card:nth-child(5) { transform: rotate(0deg); z-index: 3; }
-.cp-fan-card:nth-child(6) { transform: rotate(4deg) translateY(2px); z-index: 2; }
-.cp-fan-card:nth-child(7) { transform: rotate(8deg) translateY(8px); }
-.cp-fan-card:nth-child(8) { transform: rotate(12deg) translateY(18px); }
-.cp-fan-card:nth-child(9) { transform: rotate(16deg) translateY(32px); }
+.cp-fan-card:nth-child(1) { transform: rotate(-18deg) translateY(36px); }
+.cp-fan-card:nth-child(2) { transform: rotate(-14deg) translateY(22px); }
+.cp-fan-card:nth-child(3) { transform: rotate(-10deg) translateY(12px); }
+.cp-fan-card:nth-child(4) { transform: rotate(-6deg) translateY(5px); }
+.cp-fan-card:nth-child(5) { transform: rotate(-2deg); z-index: 2; }
+.cp-fan-card:nth-child(6) { transform: rotate(2deg); z-index: 2; }
+.cp-fan-card:nth-child(7) { transform: rotate(6deg) translateY(5px); }
+.cp-fan-card:nth-child(8) { transform: rotate(10deg) translateY(12px); }
+.cp-fan-card:nth-child(9) { transform: rotate(14deg) translateY(22px); }
+.cp-fan-card:nth-child(10) { transform: rotate(18deg) translateY(36px); }
 @media (hover: hover) { .cp-fan-card:hover { z-index: 4; transform: translateY(-14px) scale(1.06); } }
 @media (max-width: 520px) { .cp-fan-card { margin: 0 -24px; } }
 .cp-decks-line { max-width: 560px; margin: 0 auto 8px; font-size: 16px; line-height: 1.7; color: var(--cp-text-dim); }

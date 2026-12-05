@@ -78,7 +78,7 @@ export const WEALSPRING_FEATURES: FeatureGroup[] = [
     title: 'With the founder bundle',
     items: [
       { t: 'As many readings as you need', d: 'Within fair use.' },
-      { t: 'Every premium deck and expansion', d: '9 decks and 9 expansions, 513 cards.' },
+      { t: 'Every premium deck and expansion', d: '10 decks and 9 expansions, 557 cards.' },
       { t: 'Your founders price, kept', d: 'For as long as you stay subscribed.' },
     ],
   },
