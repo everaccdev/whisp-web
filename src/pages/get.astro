@@ -24,6 +24,7 @@ import PremiumIncludes from '../components/campaign/PremiumIncludes.astro';
 import Recognition from '../components/campaign/Recognition.astro';
 import Journey from '../components/campaign/Journey.astro';
 import TrialFaq from '../components/campaign/TrialFaq.astro';
+import HeroCards from '../components/campaign/HeroCards.astro';
 import '../styles/campaign.css';
 
 const STORIES = ['dreams', 'signs'];
@@ -60,12 +61,12 @@ const AROUND = { name: 'maya-around.webp', alt: "Example entry: Maya's dream log
 const PATTERN = { name: 'pattern-444-555.webp', alt: "Whisp Pattern Story: \"Stability and change have been showing up in the same breath, 19 times in three days or less.\" Across 27 sightings of 444 and 36 of 555, they appeared within three days of each other 19 times." };
 const JOURNEY = {
   dreams: [
-    { when: 'TONIGHT', text: 'Log the dream the moment you wake, half-asleep, in thirty seconds. Whisp writes a reflection on it against what’s really going on for you.' },
+    { when: 'TONIGHT', text: 'Log the dream the moment you wake, half-asleep, in thirty seconds. Whisp writes a reflection on it against what’s really going on for you.', shot: { name: 'sam-reading.webp', alt: "Example entry: Sam's dream \"The disappearing stairs\" in Whisp. The reflection reads the stairs dissolving underfoot against Sam's first weeks at a new office: moving forward while the familiar ground keeps failing to solidify." }, scene: { src: '/images/campaign/get/sam-stairs.webp' } },
     { when: 'A FEW DAYS LATER', text: 'Something from the dream turns up while you’re awake. Whisp remembers the dream, and shows you the two side by side.', shot: AROUND },
     { when: 'OVER THE MONTHS', text: 'When something truly repeats, Whisp tells you, with the evidence. And when there isn’t a pattern yet, it says so.', shot: PATTERN },
   ],
   signs: [
-    { when: 'THE FIRST TIME', text: 'A hawk on the fence. Log it in seconds, with what was on your mind. Whisp writes a reflection on it against what’s really going on for you.' },
+    { when: 'THE FIRST TIME', text: 'A hawk on the fence. Log it in seconds, with what was on your mind. Whisp writes a reflection on it against what’s really going on for you.', shot: { name: 'maya-hawk.webp', alt: "Example entry: Maya's Hawk in Whisp's symbol library. The reflection recalls the last time a hawk appeared, perched on the fence while she wrote the studio idea down for the first time." }, scene: { src: '/images/campaign/get/fence-night.webp' } },
     { when: 'TWO WEEKS LATER', text: 'The second hawk. Whisp remembers the first, and the dream about an open door in between.', shot: AROUND },
     { when: 'OVER THE MONTHS', text: 'When something truly repeats, Whisp tells you, with the evidence. And when there isn’t a pattern yet, it says so.', shot: PATTERN },
   ],
@@ -93,6 +94,23 @@ const HERO = {
       { name: 'maya-around.webp', caption: undefined, alt: "Example entry: Maya's dream log in Whisp, listing what she logged around the same time (Hawk, 3 days after; White feather; 11:11) and linked symbols including Open Door and The Threshold." },
     ],
   },
+} as const;
+
+// The hero picture: the story in three cards (see HeroCards). Words come
+// from the example entries above; the app captures sit in the "What it's
+// like" steps, where there's room to read them.
+const ART = '/images/campaign/get';
+const CARDS = {
+  dreams: [
+    { src: `${ART}/sam-stairs.webp`, kicker: 'Sam · new job, new city', title: 'Climbing, while the ground won’t settle', quote: 'Moving forward while the familiar ground keeps failing to solidify.' },
+    { src: `${ART}/dream-stairs.webp`, kicker: 'The same dream', title: 'The disappearing stairs' },
+    { src: `${ART}/rae-view.webp`, kicker: 'Rae · a quiet new start', title: 'Room to see further', quote: 'Notice what you can see from there that you couldn’t before.' },
+  ],
+  signs: [
+    { src: `${ART}/fence-night.webp`, kicker: 'The first hawk', title: 'On the fence, the night she wrote the idea down' },
+    { src: `${ART}/open-door.webp`, kicker: 'In between', title: 'A dream of an open door' },
+    { src: `${ART}/hawks-ridge.webp`, kicker: 'Two weeks later', title: 'The second hawk', quote: 'Whisp remembered the first.' },
+  ],
 } as const;
 ---
 
@@ -129,14 +147,9 @@ const HERO = {
           <TrustRow items={['Free to start', 'iOS and Android', 'Private by default']} />
         </div>
         <div class="cp-get-media">
-          <p class="cp-shot-label cp-get-label">Example entries</p>
           {STORIES.map((s) => (
             <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
-              <div class="cp-pair">
-                {HERO[s as keyof typeof HERO].shots.map((shot, i) => (
-                  <PhoneShot name={shot.name} alt={shot.alt} caption={shot.caption} eager={s === DEFAULT_STORY && i === 0} />
-                ))}
-              </div>
+              <HeroCards cards={[...CARDS[s as keyof typeof CARDS]] as any} eager={s === DEFAULT_STORY} />
             </div>
           ))}
         </div>
@@ -200,6 +213,5 @@ const HERO = {
   .cp-get-label { align-self: center; }
   @media (min-width: 900px) {
     .cp-hero-grid:has(.cp-get-media) { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; }
-    .cp-get-media :global(.cp-pair .cp-phone) { width: min(21vw, 260px); }
   }
 </style>
