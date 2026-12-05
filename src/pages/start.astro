@@ -11,7 +11,6 @@
 import MinimalLayout from '../layouts/MinimalLayout.astro';
 import Footer from '../components/Footer.astro';
 import StoryScript from '../components/campaign/StoryScript.astro';
-import PhoneShot from '../components/campaign/PhoneShot.astro';
 import StoreButtons from '../components/campaign/StoreButtons.astro';
 import SearchCantTell from '../components/campaign/SearchCantTell.astro';
 import HowItWorks from '../components/campaign/HowItWorks.astro';
@@ -25,12 +24,12 @@ import Journey from '../components/campaign/Journey.astro';
 import TrialFaq from '../components/campaign/TrialFaq.astro';
 import WhateverFinds from '../components/campaign/WhateverFinds.astro';
 import Lenses from '../components/campaign/Lenses.astro';
+import HeroCards from '../components/campaign/HeroCards.astro';
+import DreamChapter from '../components/campaign/DreamChapter.astro';
 import '../styles/campaign.css';
 
 const IMG = {
   exit222: { name: 'exit-222.webp', alt: "Richard's Whisp sign log for angel number 222, Monday, October 19, 2026. Whisp's personal reflection begins: \"Exit 222 surfaced on a Monday morning drive when your mind was already holding two things that don't quite fit in the same hand.\"" },
-  fox: { name: 'gray-fox.webp', alt: "Richard's Whisp sign log for a gray fox, Wednesday, September 9, 2026, with a photo of the fox. The reflection notes it was a gray fox hunting off the freeway, not the red fox he'd always seen before." },
-  cat: { name: 'black-cat.webp', alt: "Richard's Whisp sign log for a black cat, Friday, November 13, 2026. The reflection describes a black cat walking slowly in front of his car on a Friday morning, pausing to look up at him." },
   slowDown: { name: 'slow-down.webp', alt: "Richard's Whisp sign log for the phrase \"Slow Down\", Saturday, November 14, 2026, with a reflection on three separate voices saying the same thing that afternoon." },
   pattern: { name: 'pattern-444-555.webp', alt: "Whisp Pattern Story: \"Stability and change have been showing up in the same breath, 19 times in three days or less.\" Across 27 sightings of 444 and 36 of 555, they appeared within three days of each other 19 times." },
 };
@@ -49,6 +48,14 @@ const FINDS = [
   { src: `${ART}/luna-moth.webp`, caption: 'Something you’ve never seen before' },
   { src: `${ART}/dragonfly.webp`, caption: 'A dragonfly that won’t leave' },
   { src: `${ART}/sea-turtle.webp`, caption: 'A dream you can’t shake' },
+];
+
+// The hero picture: three of Richard's real entries as cards (the captures
+// themselves are further down, where there's room to read them).
+const HERO_CARDS = [
+  { src: `${ART}/card-fox.webp`, kicker: 'A Wednesday', title: 'A gray fox, not the usual red' },
+  { src: `${ART}/card-drive.webp`, kicker: 'Monday, the drive in', title: 'Exit 222, again' },
+  { src: `${ART}/card-cat.webp`, kicker: 'Friday the 13th', title: 'A black cat stopped, and looked up' },
 ];
 
 const LENSES = [
@@ -87,11 +94,7 @@ const LENSES = [
           <TrustRow items={['Free to start', 'iOS and Android', 'Private by default']} />
         </div>
         <div class="cp-start-media">
-          <p class="cp-shot-label">Real entries</p>
-          <div class="cp-pair">
-            <PhoneShot name={IMG.fox.name} alt={IMG.fox.alt} caption="A gray fox, not the usual red" eager />
-            <PhoneShot name={IMG.cat.name} alt={IMG.cat.alt} caption="A black cat that stopped and looked up" />
-          </div>
+          <HeroCards cards={HERO_CARDS as any} eager />
         </div>
       </div>
     </div>
@@ -102,11 +105,24 @@ const LENSES = [
     lines={[
       'The number on the clock. Again.',
       'A song that answers the thought you were just having.',
-      'A feeling you can’t explain to anyone, so you don’t.',
+      'A bird that seems to wait for you, in the same place, at the same hour.',
     ]}
     turn="Most of it is gone by the end of the day. Whisp keeps it, so what repeats can finally be seen."
     bg="looking-back"
     position="center 40%"
+  />
+
+  <DreamChapter
+    id="ch-alone"
+    img={`${ART}/alone-window.webp`}
+    side="left"
+    eyebrow="THE PART NO ONE SEES"
+    heading="You stopped mentioning it to people."
+    body={[
+      'Not because it stopped happening. Because it’s hard to explain why a number on a highway sign made you catch your breath, and harder when someone smiles and changes the subject.',
+      'So you keep it to yourself.',
+    ]}
+    turn="Whisp takes it seriously, without making it bigger than it is."
   />
 
   <div class="cp-wrap">
@@ -161,6 +177,5 @@ const LENSES = [
   .cp-free :global(.cp-includes) { text-align: left; margin-bottom: 28px; }
   @media (min-width: 900px) {
     .cp-hero-grid:has(.cp-start-media) { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; }
-    .cp-start-media :global(.cp-pair .cp-phone) { width: min(21vw, 260px); }
   }
 </style>
