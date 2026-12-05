@@ -668,3 +668,12 @@ html[data-device="desktop"] .cp-sticky, html:not([data-device]) .cp-sticky { dis
   .cp-duo-phone .cp-phone { width: 290px; }
   .cp-duo-card { margin-right: -18px !important; }
 }
+
+/* Bundle: full feature lists for both apps */
+.cp-inside-lead { text-align: center; margin: -14px auto 30px; font-size: 16px; color: var(--cp-text-dim); }
+.cp-apps--full { align-items: start; }
+.cp-apps--full .cp-app { padding: 26px 22px 10px; }
+.cp-app-name span { font-family: var(--font-body); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-light); vertical-align: middle; margin-left: 6px; }
+.cp-feat-group { padding: 16px 0; border-top: 0.5px solid var(--cp-line); }
+.cp-feat-title { font-size: 10.5px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; color: var(--cp-violet); margin-bottom: 12px; }
+.cp-apps--full .cp-includes--compact span:not(.cp-includes-mark) { font-size: 13.5px; }

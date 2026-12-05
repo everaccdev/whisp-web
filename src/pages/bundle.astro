@@ -19,7 +19,7 @@ import HeroBg from '../components/campaign/HeroBg.astro';
 import TrustRow from '../components/campaign/TrustRow.astro';
 import StickyCta from '../components/campaign/StickyCta.astro';
 import FounderSpots from '../components/campaign/FounderSpots.astro';
-import PremiumIncludes from '../components/campaign/PremiumIncludes.astro';
+import { WHISP_FEATURES, WEALSPRING_FEATURES } from '../lib/bundleFeatures';
 import { CAMPAIGN, WEALSPRING_FALLBACK_URL, WEALSPRING_PRESELECTS_BUNDLE, formatDeadline } from '../lib/campaign';
 import { bundlePrices, founderPrices, wealspringFounderPrices, wealspringDecksValue, formatCents } from '../lib/stripePrices';
 import { getFounderCount } from '../lib/founderCount';
@@ -135,22 +135,27 @@ const description = `${featured ? `${featured} deal. ` : ''}Draw a card in Weals
     <section class="cp-section" id="whats-inside" aria-labelledby="cp-inside-h">
       <p class="cp-eyebrow cp-center">ONE FOUNDER PRICE</p>
       <h2 id="cp-inside-h" class="cp-h2">Two apps that talk to each other</h2>
-      <div class="cp-apps">
-        <div class="cp-app">
-          <p class="cp-app-name">Whisp Premium</p>
-          <p class="cp-app-what">Your signs, dreams and draws, kept together and read against your life.</p>
-          <PremiumIncludes heading="" compact />
-        </div>
-        <div class="cp-app">
-          <p class="cp-app-name">Wealspring Premium</p>
-          <p class="cp-app-what">Card readings from decks across many traditions.</p>
-          <ul class="cp-includes cp-includes--compact">
-            <li><span class="cp-includes-mark" aria-hidden="true">✦</span><div><strong>As many readings as you need</strong><span>Within fair use.</span></div></li>
-            <li><span class="cp-includes-mark" aria-hidden="true">✦</span><div><strong>Every premium deck and expansion</strong></div></li>
-            <li><span class="cp-includes-mark" aria-hidden="true">✦</span><div><strong>Your founders price, kept</strong></div></li>
-            <li><span class="cp-includes-mark" aria-hidden="true">✦</span><div><strong>Every card you keep comes home to Whisp</strong></div></li>
-          </ul>
-        </div>
+      <p class="cp-inside-lead">Everything in both apps, at one founder price.</p>
+      <div class="cp-apps cp-apps--full">
+        {[
+          { name: 'Whisp', role: 'Your signs, dreams and draws, kept together and read against your life.', groups: WHISP_FEATURES },
+          { name: 'Wealspring', role: 'Bring a question. Draw a card from the cards of every tradition.', groups: WEALSPRING_FEATURES },
+        ].map((app) => (
+          <div class="cp-app">
+            <p class="cp-app-name">{app.name} <span>Premium</span></p>
+            <p class="cp-app-what">{app.role}</p>
+            {app.groups.map((g) => (
+              <div class="cp-feat-group">
+                <p class="cp-feat-title">{g.title}</p>
+                <ul class="cp-includes cp-includes--compact">
+                  {g.items.map((i) => (
+                    <li><span class="cp-includes-mark" aria-hidden="true">✦</span><div><strong>{i.t}</strong>{i.d && <span>{i.d}</span>}</div></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ))}
       </div>
 
       <div class="cp-decks">
