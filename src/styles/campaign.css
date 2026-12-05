@@ -600,3 +600,18 @@ html[data-device="desktop"] .cp-sticky, html:not([data-device]) .cp-sticky { dis
     background: linear-gradient(180deg, rgba(7, 4, 26, 0.5) 0%, rgba(7, 4, 26, 0.68) 50%, rgba(10, 16, 32, 0.92) 80%, var(--navy) 100%);
   }
 }
+
+/* Featured-deal badge (CAMPAIGN.featuredLabel) */
+.cp-badge {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--cp-gold);
+  color: #0a0618;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  box-shadow: 0 0 40px rgba(240, 192, 64, 0.35);
+}

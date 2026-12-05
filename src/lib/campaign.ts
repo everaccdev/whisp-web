@@ -4,6 +4,10 @@
 export const CAMPAIGN = {
   // ISO date string, e.g. '2026-12-31'. null = show no deadline anywhere.
   founderDeadline: null as string | null,
+  // The bundle is featured as this month's deal. A label only: no end date
+  // or countdown is implied. Set to null when it's no longer featured and
+  // every "Cyber Month" mention on /bundle disappears.
+  featuredLabel: 'Cyber Month' as string | null,
   wealspringFoundersUrl: (import.meta.env.PUBLIC_WEALSPRING_FOUNDERS_URL as string | undefined) ?? '',
 };
 

@@ -44,6 +44,7 @@ const saveAnnual = sep && bundle && sep.annual > bundle.annual.cents ? sep.annua
 const saveMonthly = sep && bundle && sep.monthly > bundle.monthly.cents ? sep.monthly - bundle.monthly.cents : null;
 const cur = bundle?.annual.currency ?? 'usd';
 
+const featured = CAMPAIGN.featuredLabel;
 const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadline) : null;
 
 const handoff = new URL(CAMPAIGN.wealspringFoundersUrl || WEALSPRING_FALLBACK_URL);
@@ -70,11 +71,11 @@ const sageShot = {
   alt: "Richard's Whisp sign log for the word \"Sage\", Tuesday, November 10, 2026. The reflection: on the school run a van pulled up with SAGE printed across its doors, within the same hour he had pulled The Sage, reversed, in Wealspring.",
 };
 
-const description = `Draw a card in Wealspring and it comes home to your Whisp journal, next to your signs and dreams. Founder bundle: premium in both apps plus every Wealspring deck${bundle ? `, ${bundle.annual.amount}${bundle.annual.per}` : ''}.`;
+const description = `${featured ? `${featured} deal. ` : ''}Draw a card in Wealspring and it comes home to your Whisp journal, next to your signs and dreams. Founder bundle: premium in both apps plus every Wealspring deck${bundle ? `, ${bundle.annual.amount}${bundle.annual.per}` : ''}.`;
 ---
 
 <MinimalLayout
-  title="Wealspring for the card. Whisp for the echo. · Founder bundle"
+  title={featured ? `${featured} deal: Whisp + Wealspring founder bundle` : 'Wealspring for the card. Whisp for the echo. · Founder bundle'}
   description={description}
   ogUrl="https://getwhisp.app/bundle"
 >
@@ -89,6 +90,7 @@ const description = `Draw a card in Wealspring and it comes home to your Whisp j
     <div class="cp-wrap">
       <div class="cp-hero-grid">
         <div class="cp-hero-text">
+          {featured && <p class="cp-badge">✦ {featured} deal</p>}
           <p class="cp-eyebrow">WHISP + WEALSPRING &middot; FOUNDER BUNDLE</p>
           <h1 class="cp-h1">I drew The Sage. An hour later, a van said SAGE.</h1>
           <p class="cp-sub">Wealspring for the card. Whisp for the echo.</p>
@@ -211,7 +213,7 @@ const description = `Draw a card in Wealspring and it comes home to your Whisp j
     <!-- OFFER -->
     <section class="cp-section cp-offer" id="bundle-offer" aria-labelledby="cp-bundle-h" data-sticky-stop>
       <div class="cp-offer-card cp-center">
-        <p class="cp-eyebrow">FOR THE LONG EVENINGS AHEAD</p>
+        <p class="cp-eyebrow">{featured ? `THIS ${featured.toUpperCase()}'S FEATURED DEAL` : 'FOR THE LONG EVENINGS AHEAD'}</p>
         <h2 id="cp-bundle-h" class="cp-h2">Founder bundle</h2>
         <FounderSpots status={founderStatus} />
         {deadline && <p class="cp-deadline">Founder rate open through {deadline}, or until 500 members.</p>}
@@ -252,7 +254,7 @@ const description = `Draw a card in Wealspring and it comes home to your Whisp j
 
   <Footer />
 
-  <StickyCta note={bundle ? `${bundle.annual.amount}${bundle.annual.per} · both apps` : undefined}>
+  <StickyCta note={bundle ? `${featured ? `${featured} · ` : ''}${bundle.annual.amount}${bundle.annual.per}, both apps` : featured ?? undefined}>
     <a href={handoff.toString()} class="cp-btn cp-btn--sticky" data-bundle-handoff data-analytics="bundle_handoff_click">Get the bundle</a>
   </StickyCta>
 </div>
