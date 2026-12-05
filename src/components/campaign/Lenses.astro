@@ -1,0 +1,31 @@
+---
+// "Through the lenses you choose" — the depth behind one entry: the ways
+// Whisp can read it, each one a real feature (see lib/bundleFeatures.ts).
+// The tile art carries its own label; alt text names it for screen readers.
+interface Lens { src: string; name: string }
+interface Props {
+  heading: string;
+  lead: string;
+  lenses: Lens[];
+}
+const { heading, lead, lenses } = Astro.props;
+---
+<section class="cp-section cp-lenses" aria-labelledby="cp-lenses-h">
+  <h2 id="cp-lenses-h" class="cp-h2">{heading}</h2>
+  <p class="cp-lenses-lead">{lead}</p>
+  <ul class="cp-lenses-grid">
+    {lenses.map((l) => (
+      <li><img src={l.src} alt={l.name} width="520" height="520" loading="lazy" decoding="async" /></li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .cp-lenses { text-align: center; }
+  .cp-lenses-lead { max-width: 560px; margin: 12px auto 28px; color: var(--cream-dim); line-height: 1.7; }
+  .cp-lenses-grid { list-style: none; padding: 0; margin: 0 auto; max-width: 880px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cp-lenses-grid li { border-radius: 16px; overflow: hidden; border: 0.5px solid var(--cp-line); }
+  .cp-lenses-grid img { display: block; width: 100%; height: auto; }
+  @media (min-width: 640px) { .cp-lenses-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+  @media (min-width: 1000px) { .cp-lenses-grid { max-width: 760px; gap: 18px; } }
+</style>

@@ -1,13 +1,21 @@
 ---
 // "What it's like" — the trial pages' walk through time with Whisp: the
 // first entry, the day something comes back, the month a pattern shows.
-// Each step can carry a real app capture (PhoneShot renders nothing if the
-// file is missing). Captures are real entries; never mock one up.
+//
+// A step's visual is one of:
+//   shot        — a real app capture in a phone frame (PhoneShot renders
+//                 nothing if the file is missing)
+//   shot+scene  — the same capture laid over a mood photo of the moment it
+//                 came from (decorative, alt=""), so the step reads as a scene
+//   image       — a finished composite (e.g. a Pattern Story on two phones)
+// Captures are real entries; never mock one up.
 import PhoneShot from './PhoneShot.astro';
 interface Step {
   when: string;                       // 'TONIGHT', 'TWO WEEKS LATER'…
   text: string;
   shot?: { name: string; alt: string };
+  scene?: { src: string; position?: string };
+  image?: { src: string; alt: string; width: number; height: number };
 }
 interface Props {
   heading: string;
@@ -18,22 +26,47 @@ const { heading, steps } = Astro.props;
 <section class="cp-section cp-journey" aria-labelledby="cp-journey-h">
   <h2 id="cp-journey-h" class="cp-h2">{heading}</h2>
   <div class="cp-beats">
-    {steps.map((s) => (
-      <div class:list={['cp-beat', { 'cp-beat--img': !!s.shot }]}>
-        <div class="cp-journey-text">
-          <span class="cp-timeline-n">{s.when}</span>
-          <p class="cp-beat-text">{s.text}</p>
+    {steps.map((s) => {
+      const visual = !!(s.shot || s.image);
+      return (
+        <div class:list={['cp-beat', { 'cp-beat--img': visual, 'cp-beat--wide': !!s.image }]}>
+          <div class="cp-journey-text">
+            <span class="cp-timeline-n">{s.when}</span>
+            <p class="cp-beat-text">{s.text}</p>
+          </div>
+          {s.image ? (
+            <img class="cp-journey-image" src={s.image.src} alt={s.image.alt} width={s.image.width} height={s.image.height} loading="lazy" decoding="async" />
+          ) : s.shot && s.scene ? (
+            <div class="cp-stage">
+              <img class="cp-stage-scene" src={s.scene.src} alt="" loading="lazy" decoding="async" style={s.scene.position ? `object-position:${s.scene.position}` : undefined} />
+              <PhoneShot name={s.shot.name} alt={s.shot.alt} class="cp-stage-phone" />
+            </div>
+          ) : s.shot ? (
+            <PhoneShot name={s.shot.name} alt={s.shot.alt} />
+          ) : null}
         </div>
-        {s.shot && <PhoneShot name={s.shot.name} alt={s.shot.alt} />}
-      </div>
-    ))}
+      );
+    })}
   </div>
 </section>
 
 <style>
   .cp-journey .cp-h2 { margin-bottom: 36px; }
   .cp-journey-text { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+  /* A capture over the scene it came from. */
+  .cp-stage { position: relative; width: min(88vw, 420px); aspect-ratio: 4 / 5; }
+  .cp-stage-scene { position: absolute; inset: 0 18% 12% 0; width: 82%; height: 88%; object-fit: cover; border-radius: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
+  .cp-stage :global(.cp-stage-phone) { position: absolute; right: 0; bottom: 0; margin: 0; }
+  .cp-stage :global(.cp-stage-phone .cp-phone) { width: min(46vw, 210px); }
+
+  .cp-journey-image { width: 100%; max-width: 640px; height: auto; border-radius: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
+
   @media (min-width: 900px) {
     .cp-beat--img .cp-journey-text { align-items: flex-start; }
+    .cp-beat--img:nth-child(even) .cp-stage { order: -1; }
+    .cp-beat--wide { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) !important; }
+    .cp-beat--wide:nth-child(even) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) !important; }
+    .cp-beat--wide:nth-child(even) .cp-journey-image { order: -1; }
   }
 </style>
