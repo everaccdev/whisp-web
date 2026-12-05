@@ -1,18 +1,23 @@
 ---
-// /get — app-trial landing page (Christmas 2026 Meta ads: "same dream,
-// different lives" and Maya's signs and dreams). Static.
+// /get — app-trial landing page (Christmas 2026 Meta ads). Static.
+// One job: download and start free. Two stories (?s= / utm_content):
 //
-// One job: download and start free. The hook and the store buttons come
-// first; for those who keep scrolling, the page follows the feeling —
-// recognition (you know this moment) → contrast (what a search can't tell
-// you) → what it's like over time, in real entries → how it works → what's
-// free and what the trial adds → questions → one last invitation. Founders
-// is a quiet link at the very end; it's for warm visitors (/noticed, /bundle).
-// /start is the same funnel for every kind of sign, not just dreams.
+// dreams (default) — told as a story, not a feature list. The hook and the
+//   store buttons first; then the morning you wake with a dream still on
+//   you → the day taking it away → the dictionary's answer for everyone →
+//   the turn: your dream was made of your life → what Whisp does with it →
+//   one dream, two people (proof) → the dream that keeps coming back → the
+//   dreams of people you miss → free and the trial → questions → tonight.
+//   Photos are mood (decorative); every claim is a real feature, every app
+//   capture a real entry.
+// signs — Maya's two hawks, the earlier funnel: recognition → contrast →
+//   what it's like over time → how it works.
+//
+// Founders is a quiet link at the very end; it's for warm visitors.
+// /start is the funnel for every kind of sign, not just dreams.
 import MinimalLayout from '../layouts/MinimalLayout.astro';
 import Footer from '../components/Footer.astro';
 import StoryScript from '../components/campaign/StoryScript.astro';
-import PhoneShot from '../components/campaign/PhoneShot.astro';
 import StoreButtons from '../components/campaign/StoreButtons.astro';
 import SearchCantTell from '../components/campaign/SearchCantTell.astro';
 import HowItWorks from '../components/campaign/HowItWorks.astro';
@@ -25,27 +30,22 @@ import Recognition from '../components/campaign/Recognition.astro';
 import Journey from '../components/campaign/Journey.astro';
 import TrialFaq from '../components/campaign/TrialFaq.astro';
 import HeroCards from '../components/campaign/HeroCards.astro';
+import DreamChapter from '../components/campaign/DreamChapter.astro';
+import DreamDictionary from '../components/campaign/DreamDictionary.astro';
+import DreamBand from '../components/campaign/DreamBand.astro';
+import DreamWays from '../components/campaign/DreamWays.astro';
 import '../styles/campaign.css';
 
 const STORIES = ['dreams', 'signs'];
 // Mood photo behind each story's hero (decorative, see HeroBg).
 const HERO_BG: Record<string, { name: string; position: string }> = {
-  dreams: { name: 'dream', position: 'center 35%' },
+  dreams: { name: 'dream-sleep', position: '18% center' },
   signs: { name: 'ridge-birds', position: '70% 30%' },
 };
-const DEFAULT_STORY = 'dreams';
+const DEFAULT_STORY: string = 'dreams';
 
 // The beat after the hero, in the visitor's own words.
 const RECOG = {
-  dreams: {
-    lines: [
-      'You wake up with it still on you.',
-      'You look it up. Water means emotion. Stairs mean change. The same answer everyone gets.',
-      'By lunch it has slipped away. Until it comes back.',
-    ],
-    turn: 'Your dreams are made of your life. Whisp keeps them, and reads them against it.',
-    bg: 'window-dawn', position: 'center 60%',
-  },
   signs: {
     lines: [
       'A hawk on the fence. Then another, two weeks later.',
@@ -60,11 +60,6 @@ const RECOG = {
 const AROUND = { name: 'maya-around.webp', alt: "Example entry: Maya's dream log in Whisp, listing what she logged around the same time (Hawk, 3 days after; White feather; 11:11) and linked." };
 const PATTERN = { name: 'pattern-444-555.webp', alt: "Whisp Pattern Story: \"Stability and change have been showing up in the same breath, 19 times in three days or less.\" Across 27 sightings of 444 and 36 of 555, they appeared within three days of each other 19 times." };
 const JOURNEY = {
-  dreams: [
-    { when: 'TONIGHT', text: 'Log the dream the moment you wake, half-asleep, in thirty seconds. Whisp writes a reflection on it against what’s really going on for you.', shot: { name: 'sam-reading.webp', alt: "Example entry: Sam's dream \"The disappearing stairs\" in Whisp. The reflection reads the stairs dissolving underfoot against Sam's first weeks at a new office: moving forward while the familiar ground keeps failing to solidify." }, scene: { src: '/images/campaign/get/sam-stairs.webp' } },
-    { when: 'A FEW DAYS LATER', text: 'Something from the dream turns up while you’re awake. Whisp remembers the dream, and shows you the two side by side.', shot: AROUND },
-    { when: 'OVER THE MONTHS', text: 'When something truly repeats, Whisp tells you, with the evidence. And when there isn’t a pattern yet, it says so.', shot: PATTERN },
-  ],
   signs: [
     { when: 'THE FIRST TIME', text: 'A hawk on the fence. Log it in seconds, with what was on your mind. Whisp writes a reflection on it against what’s really going on for you.', shot: { name: 'maya-hawk.webp', alt: "Example entry: Maya's Hawk in Whisp's symbol library. The reflection recalls the last time a hawk appeared, perched on the fence while she wrote the studio idea down for the first time." }, scene: { src: '/images/campaign/get/fence-night.webp' } },
     { when: 'TWO WEEKS LATER', text: 'The second hawk. Whisp remembers the first, and the dream about an open door in between.', shot: AROUND },
@@ -73,20 +68,22 @@ const JOURNEY = {
 } as const;
 
 const CLOSE = {
-  dreams: 'Keep tonight’s dream. See what your dreams have been saying.',
+  dreams: 'Tonight, you’ll dream again. This time, keep it.',
   signs: 'Keep the next one. See what connects.',
 } as const;
 
 const HERO = {
   dreams: {
-    h1: 'Your dream isn’t in a dictionary.',
-    sub: 'A dictionary gives everyone the same answer. Whisp reads your dream against your life, so two people with the same dream get two different readings.',
+    eyebrow: 'FOR THE DREAMS THAT STAY WITH YOU',
+    h1: 'Some dreams don’t let you go.',
+    sub: 'You wake up and it’s still with you. Whisp helps you keep it before it fades, and see what it might be saying about your life.',
     shots: [
       { name: 'sam-reading.webp', caption: 'New job, new city', alt: "Example entry: Sam's dream \"The disappearing stairs\" in Whisp. The reflection reads the stairs dissolving underfoot against Sam's first weeks at a new office: moving forward while the familiar ground keeps failing to solidify." },
       { name: 'rae-reading.webp', caption: 'A quiet new start', alt: "Example entry: Rae's dream reading in Whisp, ending with \"Sit with this\": sometime in the next day or two, sit in the reading chair by the window and notice what you can see from there that you couldn't see before." },
     ],
   },
   signs: {
+    eyebrow: undefined,
     h1: 'Two hawks. Two weeks apart.',
     sub: 'Whisp remembered the first, and the dream about an open door in between.',
     shots: [
@@ -96,9 +93,19 @@ const HERO = {
   },
 } as const;
 
-// The hero picture: the story in three cards (see HeroCards). Words come
-// from the example entries above; the app captures sit in the "What it's
-// like" steps, where there's room to read them.
+
+// The dream story, chapter by chapter (see the note at the top).
+const D = '/images/campaign/dream';
+const SAM_SHOT = { name: 'sam-reading.webp', alt: "Example entry: Sam's dream \"The disappearing stairs\" in Whisp. The reflection reads the stairs dissolving underfoot against Sam's first weeks at a new office: moving forward while the familiar ground keeps failing to solidify." };
+const DREAM_WAYS = [
+  { label: 'BEFORE IT FADES', title: 'Just say it, half awake.', text: 'Open Whisp and speak. No typing, no hunting for the right words. Thirty seconds, eyes still half closed, and the dream is kept.', img: `${D}/speak.webp` },
+  { label: 'A READING THAT KNOWS YOU', title: 'Not what stairs mean. What they mean for you.', text: 'Whisp writes a reflection on your dream against what’s really going on: the new job, the move, the person on your mind. Every dream is named, with its symbols to explore one by one, through the beliefs and traditions you choose, or none at all.', shot: SAM_SHOT, scene: '/images/campaign/get/sam-stairs.webp' },
+  { label: 'IT REMEMBERS', title: 'When the dream turns up awake.', text: 'A few days later, something from the dream crosses your path. Whisp remembers the dream, and shows you the two side by side.', shot: AROUND, scene: '/images/campaign/get/open-door.webp' },
+];
+
+// The proof beat: one dream, two people, in three cards (see HeroCards). Words come
+// from the example entries above. On the signs story they are the hero
+// picture; on the dream story they are the proof beat further down.
 const ART = '/images/campaign/get';
 const CARDS = {
   dreams: [
@@ -126,51 +133,127 @@ const CARDS = {
 
   <section class="cp-hero cp-hero--photo" data-sticky-start>
     {STORIES.map((s) => (
-      <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+      <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY, 'get-bg-dream': s === 'dreams' }]} data-sv={s}>
         <HeroBg name={HERO_BG[s].name} position={HERO_BG[s].position} eager={s === DEFAULT_STORY} />
       </div>
     ))}
     <div class="cp-wrap">
-      <div class="cp-hero-grid">
-        <div class="cp-hero-text">
-          {STORIES.map((s) => (
-            <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
-              <h1 class="cp-h1">{HERO[s as keyof typeof HERO].h1}</h1>
-              <p class="cp-sub">{HERO[s as keyof typeof HERO].sub}</p>
+      {STORIES.map((s) => {
+        const h = HERO[s as keyof typeof HERO];
+        const solo = s === 'dreams';
+        return (
+          <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+            <div class:list={['cp-hero-grid', { 'cp-hero-grid--dream': solo }]}>
+              {solo && <img class="get-dream-phone" src={`${D}/hero-phone.webp`} alt="" width="900" height="900" loading={s === DEFAULT_STORY ? 'eager' : 'lazy'} fetchpriority={s === DEFAULT_STORY ? 'high' : undefined} decoding="async" />}
+              <div class="cp-hero-text">
+                {h.eyebrow && <p class="cp-eyebrow get-eyebrow">{h.eyebrow}</p>}
+                <h1 class="cp-h1">{h.h1}</h1>
+                <p class="cp-sub">{h.sub}</p>
+                <p class="cp-download-free">Download free</p>
+                <StoreButtons />
+                <p class="cp-price-note">
+                  Free to start. Premium: 14 days free, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.
+                </p>
+                <TrustRow items={['Free to start', 'iOS and Android', 'Private by default']} />
+              </div>
+              {!solo && (
+                <div class="cp-get-media">
+                  <HeroCards cards={[...CARDS[s as keyof typeof CARDS]] as any} eager={s === DEFAULT_STORY} />
+                </div>
+              )}
             </div>
-          ))}
-          <p class="cp-download-free">Download free</p>
-          <StoreButtons />
-          <p class="cp-price-note">
-            Free to start. Premium: 14 days free, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.
-          </p>
-          <TrustRow items={['Free to start', 'iOS and Android', 'Private by default']} />
-        </div>
-        <div class="cp-get-media">
-          {STORIES.map((s) => (
-            <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
-              <HeroCards cards={[...CARDS[s as keyof typeof CARDS]] as any} eager={s === DEFAULT_STORY} />
-            </div>
-          ))}
-        </div>
-      </div>
+          </div>
+        );
+      })}
     </div>
   </section>
 
-  {STORIES.map((s) => (
-    <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
-      <Recognition lines={[...RECOG[s as keyof typeof RECOG].lines]} turn={RECOG[s as keyof typeof RECOG].turn} bg={RECOG[s as keyof typeof RECOG].bg} position={RECOG[s as keyof typeof RECOG].position} />
+  <!-- THE DREAM STORY -->
+  <div class:list={['sv', { 'sv--default': DEFAULT_STORY === 'dreams' }]} data-sv="dreams">
+    <DreamChapter
+      id="ch-waking"
+      img={`${D}/waking.webp`}
+      side="left"
+      eyebrow="5:52 AM"
+      heading="For a few seconds, you’re still there."
+      body={[
+        'The hallway that doesn’t exist in your real house. The water rising, and somehow you weren’t afraid. Your grandmother at the kitchen table, laughing, like she never left.',
+        'You lie very still, trying to keep it.',
+      ]}
+    />
+    <DreamChapter
+      id="ch-morning"
+      img={`${D}/morning.webp`}
+      side="right"
+      eyebrow="7:30 AM"
+      heading="Then the day starts, and it starts to go."
+      body={[
+        'By the time the coffee’s made, the details are slipping. By lunch, all that’s left is how it felt.',
+        'Weeks later it comes back, and you can’t remember what it was last time, or what was going on in your life when it came.',
+      ]}
+      turn="Your dreams are some of the most personal things you’ll ever have. And the easiest to lose."
+    />
+    <DreamDictionary
+      eyebrow="SO YOU LOOK IT UP"
+      entries={[
+        { word: 'Water', meaning: 'emotions' },
+        { word: 'Stairs', meaning: 'change, progress' },
+        { word: 'Teeth falling out', meaning: 'anxiety' },
+      ]}
+      body={[
+        'The same answer it gives everyone who searched last night.',
+        'But it wasn’t their hallway. It wasn’t their grandmother.',
+      ]}
+      turn="Your dream was made of your life. It deserves to be read against it."
+    />
+    <div class="cp-wrap">
+      <DreamWays
+        heading="Whisp keeps your dreams, and reads them against your life."
+        steps={DREAM_WAYS}
+      />
+      <section class="cp-section get-proof" aria-labelledby="get-proof-h">
+        <p class="cp-eyebrow cp-center">ONE DREAM, TWO PEOPLE</p>
+        <h2 id="get-proof-h" class="cp-h2">The same dream can mean something completely different.</h2>
+        <p class="get-proof-lead">Sam and Rae both dreamed of stairs that disappear underfoot. Sam had just started a new job in a new city. Rae was easing into a quiet new start. A dictionary would tell them both the same thing. Whisp didn’t.</p>
+        <HeroCards cards={[...CARDS.dreams] as any} />
+        <p class="cp-download-free get-mid-free">Keep your next dream</p>
+        <StoreButtons />
+      </section>
     </div>
-  ))}
+    <DreamChapter
+      id="ch-recurring"
+      img={`${D}/night-writing.webp`}
+      side="left"
+      eyebrow="THE ONE THAT KEEPS COMING BACK"
+      heading="And the dream you’ve had for years."
+      body={[
+        'The house you grew up in. Running late for something you can never reach. The same place, the same feeling, again and again.',
+        'Whisp keeps every time it returns, with what you were living through each time. When something truly repeats, it shows you, with the evidence. When there isn’t a pattern yet, it says so.',
+      ]}
+    />
+    <DreamBand
+      bg="memory-box"
+      position="62% 35%"
+      eyebrow="THE ONES YOU MISS"
+      heading="And the dreams where someone you’ve lost is simply there."
+      body={[
+        'Talking. Laughing. Ordinary, like nothing ever happened. You wake up, and for a moment you forget.',
+      ]}
+      turn="Whatever you believe those dreams are, they’re precious. Whisp keeps them, private, so you can go back to them whenever you need to."
+    />
+  </div>
+
+  <!-- THE SIGNS STORY -->
+  <div class:list={['sv', { 'sv--default': DEFAULT_STORY === 'signs' }]} data-sv="signs">
+    <Recognition lines={[...RECOG.signs.lines]} turn={RECOG.signs.turn} bg={RECOG.signs.bg} position={RECOG.signs.position} />
+    <div class="cp-wrap">
+      <SearchCantTell />
+      <Journey heading="What it’s like with Whisp" steps={[...JOURNEY.signs]} />
+      <HowItWorks />
+    </div>
+  </div>
 
   <div class="cp-wrap">
-    <SearchCantTell />
-    {STORIES.map((s) => (
-      <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
-        <Journey heading="What it’s like with Whisp" steps={[...JOURNEY[s as keyof typeof JOURNEY]]} />
-      </div>
-    ))}
-    <HowItWorks />
     <section class="cp-section cp-free">
       <h2 class="cp-h2">Free to start. Premium free for 14 days.</h2>
       <p class="cp-free-lead">Download Whisp and start keeping what you notice today. When you want everything, try Premium free for 14 days, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.</p>
@@ -181,7 +264,11 @@ const CARDS = {
     <PrivateByDefault />
   </div>
   <section class="cp-band cp-closing" data-sticky-stop>
-    <HeroBg name="lake-sunrise" scrim="band" position="center 55%" />
+    {STORIES.map((s) => (
+      <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+        <HeroBg name={s === 'dreams' ? 'dawn-window' : 'lake-sunrise'} scrim="band" position={s === 'dreams' ? 'center 45%' : 'center 55%'} />
+      </div>
+    ))}
     <div class="cp-wrap">
       {STORIES.map((s) => (
         <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
@@ -210,7 +297,43 @@ const CARDS = {
   .cp-free-lead { max-width: 560px; margin: 12px auto 28px; color: var(--cream-dim); line-height: 1.7; }
   .cp-free :global(.cp-includes) { text-align: left; margin-bottom: 28px; }
   .cp-get-media { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-  .cp-get-label { align-self: center; }
+  .get-eyebrow { margin-bottom: 14px; }
+  .get-proof { text-align: center; }
+  .get-proof-lead { max-width: 580px; margin: 14px auto 8px; font-family: var(--font-heading); font-size: clamp(19px, 4.8vw, 22px); line-height: 1.55; color: rgba(250, 248, 243, 0.86); text-wrap: balance; }
+  .get-mid-free { margin-top: 18px; text-align: center; }
+  .get-proof :global(.cp-actions), .get-proof :global(.cp-store) { justify-content: center; }
+  /* Phones: the dreamer as a picture at the top, the words rising out of it
+     (the landscape photo behind would hide her under the buttons). */
+  .get-dream-phone { display: none; }
+  @media (max-width: 899px) {
+    .get-bg-dream :global(.cp-bg) { display: none; }
+    .cp-hero-grid--dream { gap: 0; }
+    .get-dream-phone {
+      display: block; width: calc(100% + 44px); max-width: none; margin: -96px -22px -96px; height: auto; aspect-ratio: 1;
+      object-fit: cover;
+      -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 98%);
+              mask-image: linear-gradient(180deg, #000 55%, transparent 98%);
+    }
+    .cp-hero-grid--dream .cp-hero-text { position: relative; }
+  }
+  /* The dream hero: the dreamer on the left, the words over her dream on the
+     right, so the scrim darkens the right and lets her be seen. */
+  .get-bg-dream :global(.cp-bg--hero::after) {
+    background: linear-gradient(180deg, rgba(7, 4, 26, 0.25) 0%, rgba(7, 4, 26, 0.5) 40%, rgba(10, 16, 32, 0.9) 78%, var(--navy) 100%) !important;
+  }
+  @media (min-width: 900px) {
+    .get-bg-dream :global(.cp-bg--hero::after) {
+      background:
+        linear-gradient(270deg, rgba(7, 4, 26, 0.88) 0%, rgba(7, 4, 26, 0.6) 42%, rgba(7, 4, 26, 0.1) 75%),
+        linear-gradient(180deg, transparent 70%, var(--navy) 100%) !important;
+    }
+  }
+  /* The dream hero: the words alone over the dreamer, on the left. */
+  .cp-hero-grid--dream { grid-template-columns: minmax(0, 1fr) !important; }
+  @media (max-width: 899px) { .cp-hero-grid--dream .cp-hero-text { text-align: center; } }
+  @media (min-width: 900px) {
+    .cp-hero-grid--dream .cp-hero-text { max-width: 540px; margin-left: auto; margin-right: 0; }
+  }
   @media (min-width: 900px) {
     .cp-hero-grid:has(.cp-get-media) { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; }
   }

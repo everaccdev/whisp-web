@@ -1,0 +1,65 @@
+---
+// "What Whisp does with a dream" on /get: three short beats, each with one
+// picture. A beat's picture is a photo of the moment (img, decorative), a
+// real app capture over the scene it came from (shot + scene), or a capture
+// on its own (shot). Captures are real entries; never mock one up.
+import PhoneShot from './PhoneShot.astro';
+interface Step {
+  label: string;
+  title: string;
+  text: string;
+  img?: string;
+  shot?: { name: string; alt: string };
+  scene?: string;
+}
+interface Props { heading: string; lead?: string; steps: Step[] }
+const { heading, lead, steps } = Astro.props;
+---
+<section class="cp-section dw" aria-labelledby="dw-h">
+  <h2 id="dw-h" class="cp-h2">{heading}</h2>
+  {lead && <p class="dw-lead">{lead}</p>}
+  <div class="dw-steps">
+    {steps.map((s) => (
+      <div class="dw-step">
+        <div class="dw-visual">
+          {s.shot && s.scene ? (
+            <div class="dw-stage">
+              <img class="dw-scene" src={s.scene} alt="" loading="lazy" decoding="async" />
+              <PhoneShot name={s.shot.name} alt={s.shot.alt} class="dw-phone" />
+            </div>
+          ) : s.shot ? (
+            <PhoneShot name={s.shot.name} alt={s.shot.alt} />
+          ) : s.img ? (
+            <img class="dw-img" src={s.img} alt="" width="800" height="1000" loading="lazy" decoding="async" />
+          ) : null}
+        </div>
+        <div class="dw-text">
+          <span class="cp-timeline-n">{s.label}</span>
+          <h3 class="dw-title">{s.title}</h3>
+          <p class="dw-p">{s.text}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .dw { text-align: center; }
+  .dw-lead { max-width: 560px; margin: 12px auto 0; color: var(--cream-dim); line-height: 1.7; }
+  .dw-steps { display: flex; flex-direction: column; gap: 64px; max-width: 920px; margin: 44px auto 0; }
+  .dw-step { display: flex; flex-direction: column; align-items: center; gap: 26px; }
+  .dw-text { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 460px; }
+  .dw-title { margin: 0; font-family: var(--font-heading); font-weight: 400; font-size: clamp(26px, 6.6vw, 34px); line-height: 1.2; color: var(--cream); text-wrap: balance; }
+  .dw-p { margin: 0; font-size: 16px; line-height: 1.75; color: var(--cream-dim); text-wrap: pretty; }
+  .dw-img { display: block; width: min(80vw, 360px); height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
+  .dw-stage { position: relative; width: min(88vw, 420px); aspect-ratio: 4 / 5; }
+  .dw-scene { position: absolute; left: 0; top: 0; width: 82%; height: 88%; object-fit: cover; border-radius: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
+  .dw-stage :global(.dw-phone) { position: absolute; right: 0; bottom: 0; margin: 0; }
+  .dw-stage :global(.dw-phone .cp-phone) { width: min(46vw, 210px); }
+  @media (min-width: 900px) {
+    .dw-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+    .dw-step:nth-child(even) .dw-visual { order: 2; }
+    .dw-visual { display: flex; justify-content: center; }
+    .dw-text { align-items: flex-start; text-align: left; }
+  }
+</style>
