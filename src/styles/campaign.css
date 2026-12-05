@@ -615,3 +615,56 @@ html[data-device="desktop"] .cp-sticky, html:not([data-device]) .cp-sticky { dis
   text-transform: uppercase;
   box-shadow: 0 0 40px rgba(240, 192, 64, 0.35);
 }
+
+/* Bundle hook: the story as proof right under the headline */
+.cp-hook-story { margin: 0 0 26px; max-width: 520px; }
+.cp-hook-story p {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: clamp(18px, 4.4vw, 21px);
+  line-height: 1.55;
+  color: rgba(250, 248, 243, 0.82);
+  text-wrap: pretty;
+}
+.cp-hook-story cite {
+  display: block;
+  margin-top: 10px;
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cp-text-faint);
+}
+.cp-hook-story cite::before { content: '— '; }
+@media (max-width: 899px) { .cp-hook-story { margin-left: auto; margin-right: auto; } }
+
+/* Bundle hero: the Wealspring card and the Whisp reflection, together */
+.cp-hero h1 em { font-style: italic; color: var(--cp-gold); }
+.cp-duo { position: relative; display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; }
+.cp-duo figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.cp-duo figcaption { font-family: var(--font-heading); font-style: italic; font-size: 16px; color: var(--cp-text-dim); text-align: center; }
+.cp-duo figcaption span {
+  display: block;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+.cp-duo-card { z-index: 1; margin-top: 36px !important; transform: rotate(-5deg); margin-right: -26px !important; }
+.cp-duo-card img {
+  display: block;
+  width: min(40vw, 200px);
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 90px rgba(240, 176, 80, 0.2);
+}
+.cp-duo-phone { z-index: 2; }
+.cp-duo-phone .cp-phone { width: min(50vw, 250px); }
+@media (min-width: 900px) {
+  .cp-duo-card img { width: 230px; }
+  .cp-duo-phone .cp-phone { width: 290px; }
+  .cp-duo-card { margin-right: -18px !important; }
+}

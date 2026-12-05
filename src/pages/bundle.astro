@@ -92,8 +92,11 @@ const description = `${featured ? `${featured} deal. ` : ''}Draw a card in Weals
         <div class="cp-hero-text">
           {featured && <p class="cp-badge">✦ {featured} deal</p>}
           <p class="cp-eyebrow">WHISP + WEALSPRING &middot; FOUNDER BUNDLE</p>
-          <h1 class="cp-h1">I drew The Sage. An hour later, a van said SAGE.</h1>
-          <p class="cp-sub">Wealspring for the card. Whisp for the echo.</p>
+          <h1 class="cp-h1">Draw a card in Wealspring. <em>Life answers. Whisp notices.</em></h1>
+          <blockquote class="cp-hook-story">
+            <p>I drew The Sage in Wealspring. An hour later, a van pulled up with SAGE across its doors. Because the card was in my Whisp journal, Whisp put the two together.</p>
+            <cite>Richard, Whisp's founder</cite>
+          </blockquote>
 
           {bundle && (
             <div class="cp-price-chip">
@@ -110,37 +113,24 @@ const description = `${featured ? `${featured} deal. ` : ''}Draw a card in Weals
         </div>
 
         <div class="cp-hero-media">
-          <figure class="cp-card cp-card--hero">
-            <img src="/images/campaign/wealspring/the-sage.webp" width="520" height="864" alt="The Sage card from Wealspring's Archetypes deck: a robed figure reads beside a starlit well while an owl spreads its wings across an open book. Keywords: knowledge, discernment and wisdom." fetchpriority="high" />
-            <figcaption>The Sage &middot; Wealspring, Archetypes deck</figcaption>
-          </figure>
+          <div class="cp-duo">
+            <figure class="cp-duo-card">
+              <img src="/images/campaign/wealspring/the-sage.webp" width="520" height="864" alt="The Sage card from Wealspring's Archetypes deck: a robed figure reads beside a starlit well while an owl spreads its wings across an open book. Keywords: knowledge, discernment and wisdom." fetchpriority="high" />
+              <figcaption><span>Wealspring</span>The card</figcaption>
+            </figure>
+            <figure class="cp-duo-phone">
+              <div class="cp-phone">
+                <img src="/images/campaign/sage.webp" width="620" height="1348" alt={sageShot.alt} fetchpriority="high" />
+              </div>
+              <figcaption><span>Whisp</span>The echo</figcaption>
+            </figure>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <div class="cp-wrap">
-    <!-- STORY -->
-    <section class="cp-story" aria-label="The story">
-      <div class="cp-timeline">
-        <div class="cp-timeline-step">
-          <span class="cp-timeline-n">Morning</span>
-          <p class="cp-beat-text">My morning draw in Wealspring was The Sage.</p>
-        </div>
-        <div class="cp-timeline-step">
-          <span class="cp-timeline-n">An hour later</span>
-          <p class="cp-beat-text">On the school run, a van pulled up with SAGE across its doors.</p>
-        </div>
-        <div class="cp-timeline-step cp-timeline-step--lit">
-          <span class="cp-timeline-n">In Whisp</span>
-          <p class="cp-beat-text cp-beat-text--lit">Because the card was already in my Whisp journal, Whisp put the two together.</p>
-        </div>
-      </div>
-      <div class="cp-story-shot">
-        <PhoneShot name={sageShot.name} alt={sageShot.alt} />
-      </div>
-    </section>
-
     <!-- WHAT'S INSIDE -->
     <section class="cp-section" id="whats-inside" aria-labelledby="cp-inside-h">
       <p class="cp-eyebrow cp-center">ONE FOUNDER PRICE</p>
@@ -254,7 +244,7 @@ const description = `${featured ? `${featured} deal. ` : ''}Draw a card in Weals
 
   <Footer />
 
-  <StickyCta note={bundle ? `${featured ? `${featured} · ` : ''}${bundle.annual.amount}${bundle.annual.per}, both apps` : featured ?? undefined}>
+  <StickyCta note={bundle ? `${featured ? `${featured} · ` : ''}${bundle.annual.amount}${bundle.annual.per.replace('/year', '/yr')}` : featured ?? undefined}>
     <a href={handoff.toString()} class="cp-btn cp-btn--sticky" data-bundle-handoff data-analytics="bundle_handoff_click">Get the bundle</a>
   </StickyCta>
 </div>
