@@ -1,10 +1,19 @@
 ---
 // Questions for the trial pages (/get, /start). Every answer is something
 // the app or founders.astro already says; prices match /get's price note.
+// `extra` adds a page's own questions first (e.g. the dream story on /get).
+interface Props { extra?: { q: string; a: string }[] }
+const { extra = [] } = Astro.props;
 ---
 <section class="cp-section" aria-labelledby="cp-tfaq-h">
   <h2 id="cp-tfaq-h" class="cp-h2">Questions</h2>
   <div class="cp-faq">
+    {extra.map((f) => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
     <details>
       <summary>Is Whisp free?</summary>
       <p>Yes, free to download and free to start. If you want more, Premium is 14 days free, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.</p>

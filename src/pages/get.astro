@@ -103,6 +103,13 @@ const DREAM_WAYS = [
   { label: 'IT REMEMBERS', title: 'When the dream turns up awake.', text: 'A few days later, something from the dream crosses your path. Whisp remembers the dream, and shows you the two side by side.', shot: AROUND, scene: '/images/campaign/get/open-door.webp' },
 ];
 
+// Questions dreamers ask before they download (asked first on the dream
+// story; the shared ones follow).
+const DREAM_FAQ = [
+  { q: 'What if I barely remember my dreams?', a: 'A fragment is enough: a place, a face, a feeling you woke up with. Log what’s there, by voice if that’s easier, and Whisp reads what you have. Keeping a dream journal is also one of the best-known ways to start remembering more.' },
+  { q: 'Will it tell me what my dream means?', a: 'It offers possible meanings, read against what’s going on in your life and through the beliefs you choose, and leaves the meaning to you. It never predicts what will happen.' },
+];
+
 // The proof beat: one dream, two people, in three cards (see HeroCards). Words come
 // from the example entries above. On the signs story they are the hero
 // picture; on the dream story they are the proof beat further down.
@@ -122,8 +129,8 @@ const CARDS = {
 ---
 
 <MinimalLayout
-  title="Your dream isn’t in a dictionary. · Whisp"
-  description="A dream dictionary gives everyone the same answer. Whisp reads your dreams and signs against your life, and notices what keeps coming back. Free to start on iOS and Android."
+  title="Some dreams don’t let you go. · Whisp"
+  description="You wake up and it’s still with you. Whisp keeps your dreams, reads them against your life, and notices what keeps coming back. Free to start on iOS and Android."
   ogUrl="https://getwhisp.app/get"
 >
 <StoryScript page="get" stories={STORIES} defaultStory={DEFAULT_STORY} />
@@ -260,7 +267,11 @@ const CARDS = {
       <PremiumIncludes heading="" founder={false} />
       <StoreButtons />
     </section>
-    <TrialFaq />
+    {STORIES.map((s) => (
+      <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+        <TrialFaq extra={s === 'dreams' ? DREAM_FAQ : []} />
+      </div>
+    ))}
     <PrivateByDefault />
   </div>
   <section class="cp-band cp-closing" data-sticky-stop>
