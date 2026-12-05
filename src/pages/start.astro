@@ -1,0 +1,135 @@
+---
+// /start — the app-trial landing page for every kind of sign: numbers,
+// animals, words, dreams, places. The same funnel as /get (which is about
+// dreams): the hook and the store buttons first, then recognition →
+// contrast → what it's like over time, in Richard's real entries → how it
+// works → what's free and what the trial adds → questions → one last
+// invitation. Founders is a quiet link at the end. Static.
+//
+// The captures are Richard's own sign logs, as on /noticed; their alt text
+// is the same.
+import MinimalLayout from '../layouts/MinimalLayout.astro';
+import Footer from '../components/Footer.astro';
+import StoryScript from '../components/campaign/StoryScript.astro';
+import PhoneShot from '../components/campaign/PhoneShot.astro';
+import StoreButtons from '../components/campaign/StoreButtons.astro';
+import SearchCantTell from '../components/campaign/SearchCantTell.astro';
+import HowItWorks from '../components/campaign/HowItWorks.astro';
+import PrivateByDefault from '../components/campaign/PrivateByDefault.astro';
+import HeroBg from '../components/campaign/HeroBg.astro';
+import TrustRow from '../components/campaign/TrustRow.astro';
+import StickyCta from '../components/campaign/StickyCta.astro';
+import PremiumIncludes from '../components/campaign/PremiumIncludes.astro';
+import Recognition from '../components/campaign/Recognition.astro';
+import Journey from '../components/campaign/Journey.astro';
+import TrialFaq from '../components/campaign/TrialFaq.astro';
+import '../styles/campaign.css';
+
+const IMG = {
+  exit222: { name: 'exit-222.webp', alt: "Richard's Whisp sign log for angel number 222, Monday, October 19, 2026. Whisp's personal reflection begins: \"Exit 222 surfaced on a Monday morning drive when your mind was already holding two things that don't quite fit in the same hand.\"" },
+  fox: { name: 'gray-fox.webp', alt: "Richard's Whisp sign log for a gray fox, Wednesday, September 9, 2026, with a photo of the fox. The reflection notes it was a gray fox hunting off the freeway, not the red fox he'd always seen before." },
+  cat: { name: 'black-cat.webp', alt: "Richard's Whisp sign log for a black cat, Friday, November 13, 2026. The reflection describes a black cat walking slowly in front of his car on a Friday morning, pausing to look up at him." },
+  slowDown: { name: 'slow-down.webp', alt: "Richard's Whisp sign log for the phrase \"Slow Down\", Saturday, November 14, 2026, with a reflection on three separate voices saying the same thing that afternoon." },
+  pattern: { name: 'pattern-444-555.webp', alt: "Whisp Pattern Story: \"Stability and change have been showing up in the same breath, 19 times in three days or less.\" Across 27 sightings of 444 and 36 of 555, they appeared within three days of each other 19 times." },
+};
+
+const STEPS = [
+  { when: 'THE FIRST TIME', text: 'A number on a highway sign. An animal where it shouldn’t be. Log it in seconds, with what was on your mind, and Whisp writes a reflection on it against what’s really going on for you.', shot: IMG.exit222 },
+  { when: 'THE NEXT DAY', text: 'A black cat crosses in front of the car and stops to look up. That afternoon, two people tell you the same thing: slow down. Whisp puts the three together.', shot: IMG.slowDown },
+  { when: 'OVER THE MONTHS', text: 'When something truly repeats, Whisp tells you, with the evidence. And when there isn’t a pattern yet, it says so.', shot: IMG.pattern },
+];
+---
+
+<MinimalLayout
+  title="You keep noticing. Now something remembers. · Whisp"
+  description="Numbers, animals, dreams, words that won't leave you alone. Whisp keeps them together, reads each one against your life, and notices what keeps coming back. Free to start on iOS and Android."
+  ogUrl="https://getwhisp.app/start"
+>
+<StoryScript page="start" stories={['all']} defaultStory="all" />
+<div class="cp-page">
+  <header class="cp-topbar cp-topbar--over"><a href="/" class="cp-wordmark">✦ whisp</a></header>
+
+  <!-- HOOK -->
+  <section class="cp-hero cp-hero--photo" data-sticky-start>
+    <HeroBg name="ridge-birds" position="70% 30%" eager />
+    <div class="cp-wrap">
+      <div class="cp-hero-grid">
+        <div class="cp-hero-text">
+          <p class="cp-eyebrow">FOR EVERYONE WHO NOTICES</p>
+          <h1 class="cp-h1">You keep noticing. Now something remembers.</h1>
+          <p class="cp-sub">11:11 again. The same bird on the same fence. A dream that won't let go. Whisp keeps them together, reads each one against your life, and notices what keeps coming back.</p>
+          <p class="cp-download-free">Download free</p>
+          <StoreButtons />
+          <p class="cp-price-note">
+            Free to start. Premium: 14 days free, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.
+          </p>
+          <TrustRow items={['Free to start', 'iOS and Android', 'Private by default']} />
+        </div>
+        <div class="cp-start-media">
+          <p class="cp-shot-label">Real entries</p>
+          <div class="cp-pair">
+            <PhoneShot name={IMG.fox.name} alt={IMG.fox.alt} caption="A gray fox, not the usual red" eager />
+            <PhoneShot name={IMG.cat.name} alt={IMG.cat.alt} caption="A black cat that stopped and looked up" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECOGNITION -->
+  <Recognition
+    lines={[
+      'The number on the clock. Again.',
+      'A song that answers the thought you were just having.',
+      'A feeling you can’t explain to anyone, so you don’t.',
+    ]}
+    turn="Most of it is gone by the end of the day. Whisp keeps it, so what repeats can finally be seen."
+    bg="looking-back"
+    position="center 40%"
+  />
+
+  <div class="cp-wrap">
+    <SearchCantTell />
+    <Journey heading="What it’s like with Whisp" steps={STEPS} />
+    <HowItWorks />
+    <section class="cp-section cp-free">
+      <h2 class="cp-h2">Free to start. Premium free for 14 days.</h2>
+      <p class="cp-free-lead">Download Whisp and start keeping what you notice today. When you want everything, try Premium free for 14 days, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.</p>
+      <PremiumIncludes heading="" founder={false} />
+      <StoreButtons />
+    </section>
+    <TrialFaq />
+    <PrivateByDefault />
+  </div>
+
+  <!-- ONE LAST INVITATION -->
+  <section class="cp-band cp-closing" data-sticky-stop>
+    <HeroBg name="lake-sunrise" scrim="band" position="center 55%" />
+    <div class="cp-wrap">
+      <h2 class="cp-h2">Start keeping what you notice. See what connects.</h2>
+      <StoreButtons />
+      <p class="cp-price-note">Free to start · iOS and Android · Private by default</p>
+    </div>
+  </section>
+  <div class="cp-wrap">
+    <p class="cp-bottom-link"><a href="https://wealspring.app" class="cp-link" data-analytics="start_wealspring_link">Draw cards too? Try Wealspring, free.</a> · <a href="/noticed" class="cp-link" data-analytics="start_founder_link">Prefer to lock in the founder rate?</a></p>
+  </div>
+  <Footer />
+  <StickyCta note="Free to start">
+    <StoreButtons />
+  </StickyCta>
+</div>
+</MinimalLayout>
+
+<style>
+  .cp-download-free { margin: 8px 0 10px; font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-light); }
+  @media (max-width: 899px) { .cp-download-free { text-align: center; } }
+  .cp-start-media { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .cp-free { text-align: center; }
+  .cp-free-lead { max-width: 560px; margin: 12px auto 28px; color: var(--cream-dim); line-height: 1.7; }
+  .cp-free :global(.cp-includes) { text-align: left; margin-bottom: 28px; }
+  @media (min-width: 900px) {
+    .cp-hero-grid:has(.cp-start-media) { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; }
+    .cp-start-media :global(.cp-pair .cp-phone) { width: min(21vw, 260px); }
+  }
+</style>

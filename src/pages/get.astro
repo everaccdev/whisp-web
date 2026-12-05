@@ -1,6 +1,14 @@
 ---
 // /get — app-trial landing page (Christmas 2026 Meta ads: "same dream,
 // different lives" and Maya's signs and dreams). Static.
+//
+// One job: download and start free. The hook and the store buttons come
+// first; for those who keep scrolling, the page follows the feeling —
+// recognition (you know this moment) → contrast (what a search can't tell
+// you) → what it's like over time, in real entries → how it works → what's
+// free and what the trial adds → questions → one last invitation. Founders
+// is a quiet link at the very end; it's for warm visitors (/noticed, /bundle).
+// /start is the same funnel for every kind of sign, not just dreams.
 import MinimalLayout from '../layouts/MinimalLayout.astro';
 import Footer from '../components/Footer.astro';
 import StoryScript from '../components/campaign/StoryScript.astro';
@@ -13,6 +21,9 @@ import HeroBg from '../components/campaign/HeroBg.astro';
 import TrustRow from '../components/campaign/TrustRow.astro';
 import StickyCta from '../components/campaign/StickyCta.astro';
 import PremiumIncludes from '../components/campaign/PremiumIncludes.astro';
+import Recognition from '../components/campaign/Recognition.astro';
+import Journey from '../components/campaign/Journey.astro';
+import TrialFaq from '../components/campaign/TrialFaq.astro';
 import '../styles/campaign.css';
 
 const STORIES = ['dreams', 'signs'];
@@ -22,6 +33,48 @@ const HERO_BG: Record<string, { name: string; position: string }> = {
   signs: { name: 'ridge-birds', position: '70% 30%' },
 };
 const DEFAULT_STORY = 'dreams';
+
+// The beat after the hero, in the visitor's own words.
+const RECOG = {
+  dreams: {
+    lines: [
+      'You wake up with it still on you.',
+      'You look it up. Water means emotion. Stairs mean change. The same answer everyone gets.',
+      'By lunch it has slipped away. Until it comes back.',
+    ],
+    turn: 'Your dreams are made of your life. Whisp keeps them, and reads them against it.',
+    bg: 'window-dawn', position: 'center 60%',
+  },
+  signs: {
+    lines: [
+      'A hawk on the fence. Then another, two weeks later.',
+      'You look it up. Vision. Perspective. The same answer everyone gets.',
+      'You don’t mention it. It’s hard to explain, and you half wonder if you imagined it.',
+    ],
+    turn: 'You didn’t imagine it. Whisp remembers the first one, so the second one means something.',
+    bg: 'ridge-dusk', position: 'center 40%',
+  },
+} as const;
+
+const AROUND = { name: 'maya-around.webp', alt: "Example entry: Maya's dream log in Whisp, listing what she logged around the same time (Hawk, 3 days after; White feather; 11:11) and linked." };
+const PATTERN = { name: 'pattern-444-555.webp', alt: "Whisp Pattern Story: \"Stability and change have been showing up in the same breath, 19 times in three days or less.\" Across 27 sightings of 444 and 36 of 555, they appeared within three days of each other 19 times." };
+const JOURNEY = {
+  dreams: [
+    { when: 'TONIGHT', text: 'Log the dream the moment you wake, half-asleep, in thirty seconds. Whisp writes a reflection on it against what’s really going on for you.' },
+    { when: 'A FEW DAYS LATER', text: 'Something from the dream turns up while you’re awake. Whisp remembers the dream, and shows you the two side by side.', shot: AROUND },
+    { when: 'OVER THE MONTHS', text: 'When something truly repeats, Whisp tells you, with the evidence. And when there isn’t a pattern yet, it says so.', shot: PATTERN },
+  ],
+  signs: [
+    { when: 'THE FIRST TIME', text: 'A hawk on the fence. Log it in seconds, with what was on your mind. Whisp writes a reflection on it against what’s really going on for you.' },
+    { when: 'TWO WEEKS LATER', text: 'The second hawk. Whisp remembers the first, and the dream about an open door in between.', shot: AROUND },
+    { when: 'OVER THE MONTHS', text: 'When something truly repeats, Whisp tells you, with the evidence. And when there isn’t a pattern yet, it says so.', shot: PATTERN },
+  ],
+} as const;
+
+const CLOSE = {
+  dreams: 'Keep tonight’s dream. See what your dreams have been saying.',
+  signs: 'Keep the next one. See what connects.',
+} as const;
 
 const HERO = {
   dreams: {
@@ -68,6 +121,7 @@ const HERO = {
               <p class="cp-sub">{HERO[s as keyof typeof HERO].sub}</p>
             </div>
           ))}
+          <p class="cp-download-free">Download free</p>
           <StoreButtons />
           <p class="cp-price-note">
             Free to start. Premium: 14 days free, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.
@@ -90,27 +144,44 @@ const HERO = {
     </div>
   </section>
 
+  {STORIES.map((s) => (
+    <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+      <Recognition lines={[...RECOG[s as keyof typeof RECOG].lines]} turn={RECOG[s as keyof typeof RECOG].turn} bg={RECOG[s as keyof typeof RECOG].bg} position={RECOG[s as keyof typeof RECOG].position} />
+    </div>
+  ))}
+
   <div class="cp-wrap">
     <SearchCantTell />
+    {STORIES.map((s) => (
+      <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+        <Journey heading="What it’s like with Whisp" steps={[...JOURNEY[s as keyof typeof JOURNEY]]} />
+      </div>
+    ))}
     <HowItWorks />
-    <section class="cp-section">
-      <PremiumIncludes heading="What 14 days of Premium gets you" founder={false} />
+    <section class="cp-section cp-free">
+      <h2 class="cp-h2">Free to start. Premium free for 14 days.</h2>
+      <p class="cp-free-lead">Download Whisp and start keeping what you notice today. When you want everything, try Premium free for 14 days, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.</p>
+      <PremiumIncludes heading="" founder={false} />
+      <StoreButtons />
     </section>
+    <TrialFaq />
     <PrivateByDefault />
   </div>
-
   <section class="cp-band cp-closing" data-sticky-stop>
     <HeroBg name="lake-sunrise" scrim="band" position="center 55%" />
     <div class="cp-wrap">
-      <h2 class="cp-h2">See what emerges when your dreams and signs are kept together.</h2>
+      {STORIES.map((s) => (
+        <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+          <h2 class="cp-h2">{CLOSE[s as keyof typeof CLOSE]}</h2>
+        </div>
+      ))}
       <StoreButtons />
+      <p class="cp-price-note">Free to start · iOS and Android · Private by default</p>
     </div>
   </section>
-
   <div class="cp-wrap">
-    <p class="cp-bottom-link"><a href="/noticed" class="cp-link" data-analytics="get_founder_link">Prefer to lock in the founder rate?</a></p>
+    <p class="cp-bottom-link"><a href="/start" class="cp-link" data-analytics="get_start_link">Not just dreams? Whisp keeps every kind of sign.</a> · <a href="/noticed" class="cp-link" data-analytics="get_founder_link">Prefer to lock in the founder rate?</a></p>
   </div>
-
   <Footer />
 
   <StickyCta note="Free to start">
@@ -120,6 +191,11 @@ const HERO = {
 </MinimalLayout>
 
 <style>
+  .cp-download-free { margin: 8px 0 10px; font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-light); }
+  @media (max-width: 899px) { .cp-download-free { text-align: center; } }
+  .cp-free { text-align: center; }
+  .cp-free-lead { max-width: 560px; margin: 12px auto 28px; color: var(--cream-dim); line-height: 1.7; }
+  .cp-free :global(.cp-includes) { text-align: left; margin-bottom: 28px; }
   .cp-get-media { display: flex; flex-direction: column; align-items: center; gap: 16px; }
   .cp-get-label { align-self: center; }
   @media (min-width: 900px) {
