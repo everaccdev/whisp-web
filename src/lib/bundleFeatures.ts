@@ -83,3 +83,27 @@ export const WEALSPRING_FEATURES: FeatureGroup[] = [
     ],
   },
 ];
+
+// The three things each app leads with on /bundle, so the section can be
+// scanned at a glance; the full lists open below them. Picked by title from
+// the lists above, so the wording stays in one place.
+const pick = (groups: FeatureGroup[], titles: string[]) =>
+  titles.map((title) => {
+    const item = groups.flatMap((g) => g.items).find((i) => i.t === title);
+    if (!item) throw new Error(`bundleFeatures: no feature titled "${title}"`);
+    return item;
+  });
+
+export const WHISP_HIGHLIGHTS = pick(WHISP_FEATURES, [
+  'Personal reflections',
+  'Pattern Stories',
+  'Dreams, read deeply',
+]);
+export const WEALSPRING_HIGHLIGHTS = pick(WEALSPRING_FEATURES, [
+  'A reading that knows your question',
+  'Every premium deck and expansion',
+  'Save to Whisp in one tap',
+]);
+
+export const featureCount = (groups: FeatureGroup[]) => groups.reduce((n, g) => n + g.items.length, 0);
+
