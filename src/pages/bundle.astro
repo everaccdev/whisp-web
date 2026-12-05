@@ -64,6 +64,7 @@ const DECK_CARDS = [
   { file: 'rose', card: 'Rose', deck: 'The Language of Flowers' },
   { file: 'the-open-heart', card: 'The Open Heart', deck: 'Love & Connection' },
   { file: 'the-hidden-garden', card: 'The Hidden Garden', deck: 'Shadow Garden' },
+  { file: 'odin', card: 'Odin', deck: 'The Nine Realms' },
 ];
 
 const sageShot = {
@@ -167,7 +168,7 @@ const description = `${featured ? `${featured} deal. ` : ''}Draw a card in Weals
           ))}
         </div>
         <p class="cp-decks-line">
-          <strong>All 8 premium decks and 6 expansions</strong>, 392 cards in all, included.
+          <strong>All 9 premium decks and 9 expansions</strong>, 498 cards in all, included.
           {decksValue && <> Bought one by one, they come to {decksValue.amount}.</>}
         </p>
         <p class="cp-small cp-center">{DECK_CARDS.map((c) => c.deck).join(' · ')}</p>

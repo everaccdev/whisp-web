@@ -97,10 +97,12 @@ export async function wealspringFounderPrices() {
 export const WEALSPRING_PAID_DECKS = [
   'deck_dream_archetypes', 'deck_animal_symbolism', 'deck_crystals_stones', 'deck_sacred_messengers',
   'deck_inner_alchemist', 'deck_language_of_flowers', 'deck_love_connection', 'deck_shadow_garden',
+  'deck_norse',
 ];
 export const WEALSPRING_PAID_EXPANSIONS = [
   'expansion_hidden_light', 'expansion_sacred_presence', 'expansion_desert_canyon',
   'expansion_woodlands_backyards', 'expansion_mountains_high_country', 'expansion_hidden_treasures',
+  'expansion_ocean_tide', 'expansion_after_dark', 'expansion_small_wonders',
 ];
 
 export async function wealspringDecksValue() {
