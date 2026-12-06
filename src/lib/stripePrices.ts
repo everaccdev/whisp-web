@@ -93,7 +93,7 @@ export async function wealspringFounderPrices() {
 // Every paid Wealspring deck and expansion: its Stripe lookup key (from
 // Wealspring's src/lib/catalog.ts) and its card count (from Wealspring's
 // src/data/decks.json). Founders (Wealspring alone or the bundle) get all of
-// them. /bundle's counts ("11 decks and 9 expansions, 619 cards") and its
+// them. /bundle's counts ("12 decks and 9 expansions, 661 cards") and its
 // bought-one-by-one total come from these lists, so a new Wealspring deck or
 // expansion is one line here (plus a card for the fan in bundle.astro).
 const WEALSPRING_DECKS = [
@@ -108,6 +108,7 @@ const WEALSPRING_DECKS = [
   { key: 'deck_norse', cards: 41 },
   { key: 'deck_trees_forests', cards: 44 },
   { key: 'deck_the_hidden_order', cards: 62 },
+  { key: 'deck_ancestry_belonging', cards: 42 },
 ];
 const WEALSPRING_EXPANSIONS = [
   { key: 'expansion_hidden_light', cards: 18 },

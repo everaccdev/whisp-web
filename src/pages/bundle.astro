@@ -67,13 +67,14 @@ const DECK_CARDS = [
   { file: 'odin', card: 'Odin', deck: 'The Nine Realms' },
   { file: 'oak', card: 'Oak', deck: 'Trees & Forests' },
   { file: 'the-aurora', card: 'The Aurora', deck: 'The Hidden Order' },
+  { file: 'the-heirloom', card: 'The Heirloom', deck: 'Ancestry & Belonging' },
 ];
 
 // The fan spreads evenly however many decks there are: -18° to 18°, the
-// outer cards lower, the middle ones on top.
+// outer cards lower, each card above its neighbour toward the middle.
 const fanStyle = (i: number) => {
   const t = DECK_CARDS.length > 1 ? (i / (DECK_CARDS.length - 1)) * 2 - 1 : 0; // -1 … 1
-  return `--fan-r: ${(t * 18).toFixed(1)}deg; --fan-y: ${Math.round(t * t * 36)}px; z-index: ${Math.abs(t) < 0.3 ? 2 : 1}`;
+  return `--fan-r: ${(t * 18).toFixed(1)}deg; --fan-y: ${Math.round(t * t * 36)}px; z-index: ${10 - Math.round(Math.abs(t) * 9)}`;
 };
 
 const sageShot = {
