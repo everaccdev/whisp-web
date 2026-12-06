@@ -12,9 +12,9 @@
 // Honesty rules: founder prices come from the Stripe Prices /api/checkout
 // charges (lib/stripePrices founderPrices()); when Stripe can't be read the
 // page shows no price rather than a guessed one. The only other prices are
-// the app's own Premium prices (APP_PREMIUM below), compared like for like:
-// what the same premium costs in the App Store / Google Play, which is what
-// a visitor would otherwise pay. No made-up "standard" price.
+// the app's Premium prices today (APP_PREMIUM) and the full price Premium
+// moves to once the founder places are taken (FULL_PRICE), said as a plan,
+// never as a price anyone pays now.
 export const prerender = false;
 
 import MinimalLayout from '../layouts/MinimalLayout.astro';
@@ -40,28 +40,28 @@ const [founderStatus, prices, bundle] = await Promise.all([
 // Whisp Premium bought in the app (App Store / Google Play), as /get,
 // /start and TrialFaq state it. Change all of them together.
 const APP_PREMIUM = { monthly: 799, annual: 4799 };
+// Premium's full price, which it moves to once the founder places are all
+// taken (the owner's plan, Dec 2026). Founders keep their rate.
+const FULL_PRICE = { monthly: 799, annual: 9588 };
 const cur = prices?.annual.currency ?? 'usd';
 const appAnnual = formatCents(APP_PREMIUM.annual, cur);
 const appMonthly = formatCents(APP_PREMIUM.monthly, cur);
-const keepAnnual = prices && APP_PREMIUM.annual > prices.annual.cents ? APP_PREMIUM.annual - prices.annual.cents : null;
-const keepMonthly = prices && APP_PREMIUM.monthly > prices.monthly.cents ? APP_PREMIUM.monthly - prices.monthly.cents : null;
-const pct = (save: number, of: number) => Math.round((save / of) * 100);
-// "half" / "40% less than", for the monthly founders price against the app's.
-const monthlyVsApp = keepMonthly
-  ? (pct(keepMonthly, APP_PREMIUM.monthly) === 50 ? 'half' : `${pct(keepMonthly, APP_PREMIUM.monthly)}% less than`)
-  : null;
+const fullMonthly = formatCents(FULL_PRICE.monthly, cur);
+const fullAnnual = formatCents(FULL_PRICE.annual, cur);
+const fullPriceLine = `After the founders accounts are all purchased, Premium will move to its full price of ${fullMonthly}/month (${fullAnnual}/year). Founders keep the rate they joined at for as long as they stay subscribed.`;
+const annualBestValue = !!prices && prices.monthly.cents * 12 > prices.annual.cents;
 
 // What the page's script needs to redraw the offer on the toggle.
 const priceCopy = prices ? {
   annual: {
     price: prices.annual.amount,
     note: `${prices.annual.per} · cancel anytime`,
-    compare: keepAnnual ? `${formatCents(keepAnnual, cur)} a year less than Premium in the app (${appAnnual}/year), kept for as long as you stay subscribed.` : 'Kept for as long as you stay subscribed.',
+    compare: `Premium’s full price will be ${fullAnnual}/year once the founders accounts are all purchased. Yours stays ${prices.annual.amount} for as long as you stay subscribed.`,
   },
   monthly: {
     price: prices.monthly.amount,
     note: `${prices.monthly.per} · cancel anytime`,
-    compare: keepMonthly ? `${pct(keepMonthly, APP_PREMIUM.monthly)}% less than Premium in the app (${appMonthly}/month), kept for as long as you stay subscribed.` : 'Kept for as long as you stay subscribed.',
+    compare: `Premium’s full price will be ${fullMonthly}/month once the founders accounts are all purchased. Yours stays ${prices.monthly.amount} for as long as you stay subscribed.`,
   },
 } : null;
 
@@ -109,7 +109,7 @@ const faqs: { q: string; a: string; link?: { href: string; text: string; after: 
           {prices && (
             <div class="cp-price-chip">
               <span class="cp-price-chip-main"><strong>{prices.annual.amount}</strong>{prices.annual.per} founders rate</span>
-              <span class="cp-price-chip-save">or {prices.monthly.amount}{prices.monthly.per}{keepMonthly && <>, {monthlyVsApp} the app’s {appMonthly}</>} &middot; locked in while you stay</span>
+              <span class="cp-price-chip-save">{fullPriceLine}</span>
             </div>
           )}
 
@@ -168,9 +168,7 @@ const faqs: { q: string; a: string; link?: { href: string; text: string; after: 
           </div>
         ))}
       </div>
-      {keepMonthly && (
-        <p class="cp-compare-save">Founders pay {monthlyVsApp} the app’s monthly price, and keep their rate for as long as they stay.</p>
-      )}
+<p class="cp-compare-save">{fullPriceLine}</p>
     </section>
   </div>
 
@@ -219,7 +217,7 @@ const faqs: { q: string; a: string; link?: { href: string; text: string; after: 
           <>
             <div class="f-toggle" role="radiogroup" aria-label="Billing">
               <button type="button" class="f-plan active" id="btn-annual" data-plan="annual" role="radio" aria-checked="true">
-                Annual{keepAnnual && <span class="f-save">Best value</span>}
+                Annual{annualBestValue && <span class="f-save">Best value</span>}
               </button>
               <button type="button" class="f-plan" id="btn-monthly" data-plan="monthly" role="radio" aria-checked="false">Monthly</button>
             </div>
@@ -290,7 +288,7 @@ const faqs: { q: string; a: string; link?: { href: string; text: string; after: 
     <HeroBg name="lake-sunrise" scrim="band" position="center 55%" />
     <div class="cp-wrap">
       <h2 class="cp-h2">Life is always speaking. <em>Keep what it says.</em></h2>
-      <p class="f-close-text">Once the {FOUNDER_CAP} founding places are gone, the founders rate doesn’t come back.</p>
+      <p class="f-close-text">Once the {FOUNDER_CAP} founders accounts are all purchased, Premium moves to its full price of {fullMonthly}/month ({fullAnnual}/year). Founders keep their rate.</p>
       <div class="cp-actions f-close-actions">
         <a href="#offer" class="cp-btn" data-analytics="founders_close_cta">Become a founder</a>
       </div>
