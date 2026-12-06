@@ -6,6 +6,8 @@
 //               and the Wealspring entry on /updates
 // When either app ships or drops something, update this file.
 
+import { WEALSPRING_PREMIUM } from './stripePrices';
+
 export type FeatureGroup = { title: string; items: { t: string; d?: string }[] };
 
 export const WHISP_FEATURES: FeatureGroup[] = [
@@ -78,7 +80,7 @@ export const WEALSPRING_FEATURES: FeatureGroup[] = [
     title: 'With the founder bundle',
     items: [
       { t: 'As many readings as you need', d: 'Within fair use.' },
-      { t: 'Every premium deck and expansion', d: '10 decks and 9 expansions, 557 cards.' },
+      { t: 'Every premium deck and expansion', d: `${WEALSPRING_PREMIUM.decks} decks and ${WEALSPRING_PREMIUM.expansions} expansions, ${WEALSPRING_PREMIUM.cards} cards.` },
       { t: 'Your founders price, kept', d: 'For as long as you stay subscribed.' },
     ],
   },

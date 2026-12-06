@@ -21,7 +21,7 @@ import StickyCta from '../components/campaign/StickyCta.astro';
 import FounderSpots from '../components/campaign/FounderSpots.astro';
 import { WHISP_FEATURES, WEALSPRING_FEATURES, WHISP_HIGHLIGHTS, WEALSPRING_HIGHLIGHTS, featureCount } from '../lib/bundleFeatures';
 import { CAMPAIGN, WEALSPRING_FALLBACK_URL, WEALSPRING_PRESELECTS_BUNDLE, formatDeadline } from '../lib/campaign';
-import { bundlePrices, founderPrices, wealspringFounderPrices, wealspringDecksValue, formatCents } from '../lib/stripePrices';
+import { bundlePrices, founderPrices, wealspringFounderPrices, wealspringDecksValue, formatCents, WEALSPRING_PREMIUM } from '../lib/stripePrices';
 import { getFounderCount } from '../lib/founderCount';
 import '../styles/campaign.css';
 
@@ -66,7 +66,15 @@ const DECK_CARDS = [
   { file: 'the-hidden-garden', card: 'The Hidden Garden', deck: 'Shadow Garden' },
   { file: 'odin', card: 'Odin', deck: 'The Nine Realms' },
   { file: 'oak', card: 'Oak', deck: 'Trees & Forests' },
+  { file: 'the-aurora', card: 'The Aurora', deck: 'The Hidden Order' },
 ];
+
+// The fan spreads evenly however many decks there are: -18° to 18°, the
+// outer cards lower, the middle ones on top.
+const fanStyle = (i: number) => {
+  const t = DECK_CARDS.length > 1 ? (i / (DECK_CARDS.length - 1)) * 2 - 1 : 0; // -1 … 1
+  return `--fan-r: ${(t * 18).toFixed(1)}deg; --fan-y: ${Math.round(t * t * 36)}px; z-index: ${Math.abs(t) < 0.3 ? 2 : 1}`;
+};
 
 const sageShot = {
   name: 'sage.webp',
@@ -169,15 +177,15 @@ const description = `${featured ? `${featured} deal. ` : ''}Draw a card in Weals
       </div>
 
       <div class="cp-decks">
-        <div class="cp-fan" role="list" aria-label="One card from each premium Wealspring deck">
-          {DECK_CARDS.map((c) => (
-            <figure class="cp-fan-card" role="listitem">
+        <div class="cp-fan" role="list" aria-label="One card from each premium Wealspring deck" style={`--fan-n: ${DECK_CARDS.length}`}>
+          {DECK_CARDS.map((c, i) => (
+            <figure class="cp-fan-card" role="listitem" style={fanStyle(i)}>
               <img src={`/images/campaign/wealspring/${c.file}.webp`} width="300" height="498" loading="lazy" decoding="async" alt={`${c.card}, from Wealspring's ${c.deck} deck`} />
             </figure>
           ))}
         </div>
         <p class="cp-decks-line">
-          <strong>All 10 premium decks and 9 expansions</strong>, 557 cards in all, included.
+          <strong>All {WEALSPRING_PREMIUM.decks} premium decks and {WEALSPRING_PREMIUM.expansions} expansions</strong>, {WEALSPRING_PREMIUM.cards} cards in all, included.
           {decksValue && <> Bought one by one, they come to {decksValue.amount}.</>}
         </p>
         <p class="cp-small cp-center">{DECK_CARDS.map((c) => c.deck).join(' · ')}</p>

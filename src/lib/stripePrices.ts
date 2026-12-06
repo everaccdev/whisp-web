@@ -90,20 +90,43 @@ export async function wealspringFounderPrices() {
   return annual && monthly ? { annual, monthly } : null;
 }
 
-// Every paid Wealspring deck and expansion, by the lookup keys in
-// Wealspring's lib/catalog.ts. Founders (Wealspring alone or the bundle) get
-// all of them; this is what they'd cost bought one by one. Update this list
-// if Wealspring adds a paid deck or expansion.
-export const WEALSPRING_PAID_DECKS = [
-  'deck_dream_archetypes', 'deck_animal_symbolism', 'deck_crystals_stones', 'deck_sacred_messengers',
-  'deck_inner_alchemist', 'deck_language_of_flowers', 'deck_love_connection', 'deck_shadow_garden',
-  'deck_norse', 'deck_trees_forests',
+// Every paid Wealspring deck and expansion: its Stripe lookup key (from
+// Wealspring's src/lib/catalog.ts) and its card count (from Wealspring's
+// src/data/decks.json). Founders (Wealspring alone or the bundle) get all of
+// them. /bundle's counts ("11 decks and 9 expansions, 619 cards") and its
+// bought-one-by-one total come from these lists, so a new Wealspring deck or
+// expansion is one line here (plus a card for the fan in bundle.astro).
+const WEALSPRING_DECKS = [
+  { key: 'deck_dream_archetypes', cards: 38 },
+  { key: 'deck_animal_symbolism', cards: 40 },
+  { key: 'deck_crystals_stones', cards: 36 },
+  { key: 'deck_sacred_messengers', cards: 40 },
+  { key: 'deck_inner_alchemist', cards: 36 },
+  { key: 'deck_language_of_flowers', cards: 36 },
+  { key: 'deck_love_connection', cards: 36 },
+  { key: 'deck_shadow_garden', cards: 36 },
+  { key: 'deck_norse', cards: 41 },
+  { key: 'deck_trees_forests', cards: 44 },
+  { key: 'deck_the_hidden_order', cards: 62 },
 ];
-export const WEALSPRING_PAID_EXPANSIONS = [
-  'expansion_hidden_light', 'expansion_sacred_presence', 'expansion_desert_canyon',
-  'expansion_woodlands_backyards', 'expansion_mountains_high_country', 'expansion_hidden_treasures',
-  'expansion_ocean_tide', 'expansion_after_dark', 'expansion_small_wonders',
+const WEALSPRING_EXPANSIONS = [
+  { key: 'expansion_hidden_light', cards: 18 },
+  { key: 'expansion_sacred_presence', cards: 18 },
+  { key: 'expansion_desert_canyon', cards: 18 },
+  { key: 'expansion_woodlands_backyards', cards: 18 },
+  { key: 'expansion_mountains_high_country', cards: 18 },
+  { key: 'expansion_ocean_tide', cards: 30 },
+  { key: 'expansion_after_dark', cards: 18 },
+  { key: 'expansion_small_wonders', cards: 18 },
+  { key: 'expansion_hidden_treasures', cards: 18 },
 ];
+export const WEALSPRING_PAID_DECKS = WEALSPRING_DECKS.map((d) => d.key);
+export const WEALSPRING_PAID_EXPANSIONS = WEALSPRING_EXPANSIONS.map((x) => x.key);
+export const WEALSPRING_PREMIUM = {
+  decks: WEALSPRING_DECKS.length,
+  expansions: WEALSPRING_EXPANSIONS.length,
+  cards: [...WEALSPRING_DECKS, ...WEALSPRING_EXPANSIONS].reduce((n, d) => n + d.cards, 0),
+};
 
 export async function wealspringDecksValue() {
   const keys = [...WEALSPRING_PAID_DECKS, ...WEALSPRING_PAID_EXPANSIONS];
