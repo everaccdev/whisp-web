@@ -2,6 +2,12 @@
 // /noticed — founder campaign landing page (Christmas 2026 Meta ads,
 // founder-story creatives). Server-rendered for the live founder count,
 // same as founders.astro.
+//
+// The arc: Richard's story (chosen by ?s= or utm_content, see StoryScript)
+// → it isn't only him, it's you → whatever finds you → why a search can't
+// tell you → read it your way → how it works → before the year closes →
+// it's live → what founders get → the offer, as a discount off Premium's
+// full price → questions → one last invitation. Imagery from /start.
 export const prerender = false;
 
 import MinimalLayout from '../layouts/MinimalLayout.astro';
@@ -17,9 +23,13 @@ import TrustRow from '../components/campaign/TrustRow.astro';
 import StickyCta from '../components/campaign/StickyCta.astro';
 import FounderSpots from '../components/campaign/FounderSpots.astro';
 import PremiumIncludes from '../components/campaign/PremiumIncludes.astro';
+import DreamChapter from '../components/campaign/DreamChapter.astro';
+import WhateverFinds from '../components/campaign/WhateverFinds.astro';
+import Lenses from '../components/campaign/Lenses.astro';
+import StoreProof from '../components/campaign/StoreProof.astro';
 import { getFounderCount } from '../lib/founderCount';
 import { CAMPAIGN, CAT_MENTIONS_GIRLFRIEND, campaignImage, formatDeadline } from '../lib/campaign';
-import { founderPrices } from '../lib/stripePrices';
+import { founderPrices, fullPrice } from '../lib/stripePrices';
 import '../styles/campaign.css';
 
 // Live founder count — same source as founders.astro (see FounderSpots).
@@ -28,6 +38,25 @@ const founderStatus = await getFounderCount(import.meta.env.STRIPE_SECRET_KEY as
 // Prices straight from the Stripe Prices /api/checkout charges. Null when
 // Stripe can't be read: the page then shows no price and no checkout.
 const prices = await founderPrices();
+const full = fullPrice(prices);
+
+const ART = '/images/campaign/start';
+const FINDS = [
+  { src: `${ART}/owl.webp`, caption: 'An owl, at the same hour' },
+  { src: `${ART}/fox.webp`, caption: 'A fox that doesn’t run' },
+  { src: `${ART}/raven.webp`, caption: 'A raven, again' },
+  { src: `${ART}/luna-moth.webp`, caption: 'Something you’ve never seen before' },
+  { src: `${ART}/dragonfly.webp`, caption: 'A dragonfly that won’t leave' },
+  { src: `${ART}/sea-turtle.webp`, caption: 'A dream you can’t shake' },
+];
+const LENSES = [
+  { src: `${ART}/lens-archetype.webp`, name: 'Archetype reflection' },
+  { src: `${ART}/lens-shadow.webp`, name: 'Shadow reflection' },
+  { src: `${ART}/lens-scripture.webp`, name: 'Sacred passage' },
+  { src: `${ART}/lens-tarot.webp`, name: 'Tarot pull' },
+  { src: `${ART}/lens-iching.webp`, name: 'Hexagram of the day' },
+  { src: `${ART}/lens-places.webp`, name: 'Places' },
+];
 
 type Shot = { name: string; alt: string };
 type Beat = { text: string; kind?: 'quote' | 'lit'; shot?: Shot };
@@ -134,12 +163,12 @@ const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadl
           <p class="cp-sub">The meaning isn't always in the sign itself. Sometimes, it's in how everything connects.</p>
           {prices && (
             <div class="cp-price-chip">
-              <span class="cp-price-chip-main"><strong>{prices.annual.amount}</strong>{prices.annual.per} founder rate</span>
-              <span class="cp-price-chip-save">Locked in while you stay subscribed &middot; or {prices.monthly.amount}{prices.monthly.per}</span>
+              <span class="cp-price-chip-main">{full.saveAnnual > 0 && <s class="n-was">{full.annual}</s>}<strong>{prices.annual.amount}</strong>{prices.annual.per} founders rate{full.saveAnnual > 0 && <span class="n-off">{full.saveAnnual}% off</span>}</span>
+              <span class="cp-price-chip-save">{full.annual}/year is Premium’s full price once the founders accounts are all purchased &middot; or {prices.monthly.amount}{prices.monthly.per} for founders</span>
             </div>
           )}
           <div class="cp-actions">
-            <a href="#offer" class="cp-btn" data-analytics="noticed_hero_founder_cta">Get founder access</a>
+            <a href="#offer" class="cp-btn" data-analytics="noticed_hero_founder_cta">Become a founder</a>
             <a href="/get" class="cp-link" data-analytics="noticed_hero_try_free">Or try the app free</a>
           </div>
           <TrustRow items={['Live on iOS and Android', 'Private by default', 'Cancel anytime']} />
@@ -175,9 +204,35 @@ const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadl
       ))}
     </section>
 
-    <SearchCantTell />
-    <HowItWorks />
+  </div>
 
+  <!-- 3. IT ISN'T ONLY HIM -->
+  <DreamChapter
+    id="n-you"
+    img={`${ART}/alone-window.webp`}
+    side="left"
+    eyebrow="IT ISN'T ONLY RICHARD"
+    heading="You’ve had moments like this too."
+    body={[
+      'A number that keeps finding you. An animal where it shouldn’t be. A dream you’re still thinking about at lunch.',
+      'You probably stopped mentioning them. It’s hard to explain why a sign made you catch your breath, and harder when someone smiles and changes the subject.',
+    ]}
+    turn="Whisp takes it seriously, without making it bigger than it is."
+  />
+
+  <div class="cp-wrap">
+    <WhateverFinds
+      heading="Whatever finds you"
+      lead="Numbers, animals, feathers, songs, dreams, a word that keeps turning up. If it stopped you, it belongs in Whisp."
+      tiles={FINDS}
+    />
+    <SearchCantTell />
+    <Lenses
+      heading="Read it the way you see the world"
+      lead="Every entry gets a reflection, through the beliefs and traditions you choose. Go further with the tools that speak to you."
+      lenses={LENSES}
+    />
+    <HowItWorks />
   </div>
 
   <!-- 5. BEFORE THE YEAR CLOSES (full-bleed band) -->
@@ -191,17 +246,18 @@ const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadl
     </div>
   </section>
 
+  <StoreProof campaign="web_noticed" />
+
   <div class="cp-wrap">
     <section class="cp-section">
-      <PremiumIncludes />
+      <PremiumIncludes heading="What founders get" />
     </section>
 
-    <PrivateByDefault />
-
-    <!-- 7. FOUNDER OFFER (no "standard price" / SAVE % anchor on purpose) -->
+    <!-- FOUNDER OFFER: a discount off Premium's full price (FounderCheckout) -->
     <section class="cp-section cp-offer" id="offer" aria-labelledby="cp-offer-h" data-sticky-stop>
       <div class="cp-offer-card">
-        <h2 id="cp-offer-h" class="cp-h2">Founder access</h2>
+        <p class="cp-eyebrow cp-center">✦ FOUNDERS RATE &middot; THE FIRST 500 MEMBERS</p>
+        <h2 id="cp-offer-h" class="cp-h2">Become a founder</h2>
         <FounderSpots status={founderStatus} />
         {deadline && (
           <p class="cp-deadline">Founder rate open through {deadline}, or until 500 members.</p>
@@ -232,18 +288,45 @@ const deadline = CAMPAIGN.founderDeadline ? formatDeadline(CAMPAIGN.founderDeadl
           <p>Cancel anytime from the app or your Stripe receipt — no phone call, no retention flow. Your data stays yours: full export is available, and permanent deletion is available on request. Nothing is sold to third parties.</p>
         </details>
         <details>
+          <summary>Is the founders rate really kept?</summary>
+          <p>Yes. As long as your subscription stays active, you keep paying the founders rate, even after Premium moves to its full price of {full.monthly}/month ({full.annual}/year) once the founders accounts are all purchased.</p>
+        </details>
+        <details>
           <summary>Do I have to be spiritual or religious?</summary>
           <p>Not at all. Whisp is belief-aware, not belief-prescriptive — you choose which frameworks (if any) the AI draws on. Plenty of people use it purely as a pattern journal.</p>
         </details>
       </div>
     </section>
+
+    <PrivateByDefault />
   </div>
+
+  <!-- ONE LAST INVITATION -->
+  <section class="cp-band cp-closing">
+    <HeroBg name="ridge-dusk" scrim="band" position="center 50%" />
+    <div class="cp-wrap">
+      <h2 class="cp-h2">Life is always speaking. <em>Start keeping what it says.</em></h2>
+      <p class="n-close-text">Next December, you’ll have the story. Founders get every part of it{prices && <>, for {prices.annual.amount}{prices.annual.per}</>}.</p>
+      <div class="cp-actions n-close-actions">
+        <a href="#offer" class="cp-btn" data-analytics="noticed_close_founder_cta">Become a founder</a>
+        <a href="/get" class="cp-link" data-analytics="noticed_close_try_free">Or try the app free</a>
+      </div>
+    </div>
+  </section>
 
   <Footer />
 
   <StickyCta note={prices ? `${prices.annual.amount}${prices.annual.per} · founder rate` : undefined}>
-    <a href="#offer" class="cp-btn cp-btn--sticky" data-analytics="noticed_sticky_cta">Get founder access</a>
+    <a href="#offer" class="cp-btn cp-btn--sticky" data-analytics="noticed_sticky_cta">Become a founder</a>
   </StickyCta>
 </div>
 
 </MinimalLayout>
+
+<style>
+  .cp-h2 em { font-style: italic; color: var(--cp-gold); }
+  .n-was { color: var(--cp-text-faint); font-size: 17px; margin-right: 8px; text-decoration-color: rgba(240, 192, 64, 0.75); }
+  .n-off { display: inline-block; margin-left: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(159, 211, 176, 0.14); color: #9fd3b0; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; vertical-align: middle; }
+  .n-close-text { color: var(--cp-text-dim); font-size: 16px; max-width: 520px; margin: -10px auto 26px; text-align: center; }
+  .n-close-actions { justify-content: center; align-items: center; }
+</style>
