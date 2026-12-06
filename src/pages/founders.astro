@@ -1,317 +1,332 @@
 ---
-// This project defaults to static prerendering (astro.config.mjs:
-// output: 'hybrid'). Without this, the founder count fetched below would
-// be baked in at BUILD time and never update again — the whole point of a
-// "live" counter — so this page must opt out, same as founders/success.astro
-// and the r/[id] share pages already do.
+// /founders — Whisp founder access. Built from the campaign pages' parts
+// (campaign.css and components/campaign): a photo hero with checkout in
+// it, the feeling, free vs premium vs founders, proof the app is live,
+// what premium includes, what happens after paying, the offer, the bundle,
+// questions, a closing band.
+//
+// Server-rendered (this project defaults to static: astro.config.mjs
+// output 'hybrid'), so the founder count and prices are read at request
+// time, never baked in at build.
+//
+// Honesty rules: founder prices come from the Stripe Prices /api/checkout
+// charges (lib/stripePrices founderPrices()); when Stripe can't be read the
+// page shows no price rather than a guessed one. The only other prices are
+// the app's own Premium prices (APP_PREMIUM below), compared like for like:
+// what the same premium costs in the App Store / Google Play, which is what
+// a visitor would otherwise pay. No made-up "standard" price.
 export const prerender = false;
 
 import MinimalLayout from '../layouts/MinimalLayout.astro';
-import { getFounderCount, FOUNDER_CAP, FOUNDER_REVEAL_THRESHOLD } from '../lib/founderCount';
+import Footer from '../components/Footer.astro';
+import HeroBg from '../components/campaign/HeroBg.astro';
+import PhoneShot from '../components/campaign/PhoneShot.astro';
+import TrustRow from '../components/campaign/TrustRow.astro';
+import StickyCta from '../components/campaign/StickyCta.astro';
+import FounderSpots from '../components/campaign/FounderSpots.astro';
+import PremiumIncludes from '../components/campaign/PremiumIncludes.astro';
+import Recognition from '../components/campaign/Recognition.astro';
+import PrivateByDefault from '../components/campaign/PrivateByDefault.astro';
+import { getFounderCount, FOUNDER_CAP } from '../lib/founderCount';
+import { founderPrices, bundlePrices, formatCents, WEALSPRING_PREMIUM } from '../lib/stripePrices';
+import '../styles/campaign.css';
 
-// Server-rendered initial value so the page never flashes "0 of 500" before
-// JS loads — the client script (below) re-fetches on load to stay current
-// with the 5-minute cache, but this gives a correct number on first paint.
-const founderStatus = await getFounderCount(import.meta.env.STRIPE_SECRET_KEY as string);
-const initialCount = founderStatus?.count ?? null;
-const initialRemaining = founderStatus?.remaining ?? null;
-const initialCapReached = founderStatus?.capReached ?? false;
-const initialUnavailable = founderStatus === null;
-// Below the threshold, showing the real (low) count publicly reads as
-// reverse social proof — "0 of 500 sold" tells every visitor nobody else
-// has bought yet. See FOUNDER_REVEAL_THRESHOLD in src/lib/founderCount.ts.
-const initialShowNumber = !initialUnavailable && !initialCapReached
-  && initialCount !== null && initialCount >= FOUNDER_REVEAL_THRESHOLD;
+const [founderStatus, prices, bundle] = await Promise.all([
+  getFounderCount(import.meta.env.STRIPE_SECRET_KEY as string),
+  founderPrices(),
+  bundlePrices(),
+]);
+
+// Whisp Premium bought in the app (App Store / Google Play), as /get,
+// /start and TrialFaq state it. Change all of them together.
+const APP_PREMIUM = { monthly: 799, annual: 4799 };
+const cur = prices?.annual.currency ?? 'usd';
+const appAnnual = formatCents(APP_PREMIUM.annual, cur);
+const appMonthly = formatCents(APP_PREMIUM.monthly, cur);
+const keepAnnual = prices && APP_PREMIUM.annual > prices.annual.cents ? APP_PREMIUM.annual - prices.annual.cents : null;
+const keepMonthly = prices && APP_PREMIUM.monthly > prices.monthly.cents ? APP_PREMIUM.monthly - prices.monthly.cents : null;
+const pct = (save: number, of: number) => Math.round((save / of) * 100);
+// "half" / "40% less than", for the monthly founders price against the app's.
+const monthlyVsApp = keepMonthly
+  ? (pct(keepMonthly, APP_PREMIUM.monthly) === 50 ? 'half' : `${pct(keepMonthly, APP_PREMIUM.monthly)}% less than`)
+  : null;
+
+// What the page's script needs to redraw the offer on the toggle.
+const priceCopy = prices ? {
+  annual: {
+    price: prices.annual.amount,
+    note: `${prices.annual.per} · cancel anytime`,
+    compare: keepAnnual ? `${formatCents(keepAnnual, cur)} a year less than Premium in the app (${appAnnual}/year), kept for as long as you stay subscribed.` : 'Kept for as long as you stay subscribed.',
+  },
+  monthly: {
+    price: prices.monthly.amount,
+    note: `${prices.monthly.per} · cancel anytime`,
+    compare: keepMonthly ? `${pct(keepMonthly, APP_PREMIUM.monthly)}% less than Premium in the app (${appMonthly}/month), kept for as long as you stay subscribed.` : 'Kept for as long as you stay subscribed.',
+  },
+} : null;
+
+const pattern = {
+  name: 'pattern-444-555.webp',
+  alt: 'Whisp Pattern Story: "Stability and change have been showing up in the same breath, 19 times in three days or less." Across 27 sightings of 444 and 36 of 555, they appeared within three days of each other 19 times.',
+};
+
+const compare: { label: string; free: string; app: string; founder: string }[] = [
+  { label: 'Log signs, dreams and moments', free: '✓', app: '✓', founder: '✓' },
+  { label: 'A reflection on every sign', free: 'A handful a month', app: '✓', founder: '✓' },
+  { label: 'Your history', free: 'The last 90 days', app: 'All of it', founder: 'All of it' },
+  { label: 'Everything else in Premium', free: '—', app: '✓', founder: '✓' },
+  { label: 'Price', free: 'Free', app: `${appMonthly}/mo or ${appAnnual}/yr`, founder: prices ? `${prices.monthly.amount}/mo or ${prices.annual.amount}/yr` : 'Founders rate' },
+];
+
+const faqs: { q: string; a: string; link?: { href: string; text: string; after: string } }[] = [
+  { q: 'What happens after I pay?', a: 'Your account is created automatically and premium is active immediately. You’ll get an email within a few minutes with a link to set your password. Sign in with the same email address and download the app.' },
+  { q: 'I already have the free app', a: 'Use the same email address at checkout. Premium attaches to your existing account: you won’t end up with a duplicate, and everything you’ve already logged stays exactly where it is.' },
+  { q: 'Does it work on iPhone and Android?', a: 'Yes. Whisp is live on the App Store and Google Play, and premium works the same on either.' },
+  { q: 'Is the founders rate really kept?', a: 'Yes. As long as your subscription stays active, you keep paying the founders rate. Cancelling and subscribing again later would be at whatever the rate is then.' },
+  { q: 'Do I have to be spiritual or religious?', a: 'Not at all. Whisp is belief-aware, not belief-prescriptive: you choose which frameworks, if any, your reflections draw on. Plenty of people use it purely as a pattern journal.' },
+  { q: 'Can I cancel? What happens to my data?', a: 'Cancel anytime, with no phone call and no retention flow. Your data stays yours: full export is available, and permanent deletion on request. Nothing is sold to third parties.', link: { href: 'https://billing.stripe.com/p/login/6oU3cueNia957wD15J5EY00', text: 'Manage or cancel your subscription', after: ' with the email you checked out with.' } },
+];
 ---
 
 <MinimalLayout
   title="Founders Access · Whisp"
-  description="Lock in premium access at the founders price — $39.97/year, capped at 500 members — before Whisp goes wide."
+  description={`Everything in Whisp Premium at the founders rate${prices ? `, ${prices.annual.amount}${prices.annual.per}` : ''}, kept for as long as you stay. For the first ${FOUNDER_CAP} members.`}
   ogUrl="https://getwhisp.app/founders"
 >
+<div class="cp-page">
+  <header class="cp-topbar cp-topbar--over"><a href="/" class="cp-wordmark">✦ whisp</a></header>
 
-<section class="founders-page">
+  <!-- 1. HERO, with checkout in it -->
+  <section class="cp-hero cp-hero--photo" data-sticky-start>
+    <HeroBg name="dawn-window" position="center 55%" eager />
+    <div class="cp-wrap">
+      <div class="cp-hero-grid">
+        <div class="cp-hero-text">
+          <p class="cp-eyebrow">FOUNDERS ACCESS &middot; THE FIRST {FOUNDER_CAP} MEMBERS</p>
+          <h1 class="cp-h1">Life keeps speaking. <em>Hear the whole conversation.</em></h1>
+          <p class="cp-sub">Whisp keeps your signs, dreams and synchronicities together, and shows you what keeps coming back. Founders get all of it, at a price that stays theirs.</p>
 
-  <!-- ═══ 1. HERO ═══ -->
-  <div class="hero">
-    <div class="hero-bg"></div>
-    <div class="hero-wordmark">✦ whisp</div>
-    <div class="hero-content">
-      <p class="eyebrow">FOUNDERS ACCESS</p>
-      <h1 class="headline">
-        Be among the first<br/>
-        <em>to see the whole picture.</em>
-      </h1>
-      <p class="sub">
-        Every reflection, your full history, dreams explored in depth, celestial and
-        sacred context &mdash; and everything we build next, at the founders rate.
-      </p>
-      <div class="hero-price">
-        <div class="hero-price-compare">
-          <span class="hero-price-was">$95.88/yr standard</span>
-          <span class="save-badge save-badge--hero">SAVE 58%</span>
+          {prices && (
+            <div class="cp-price-chip">
+              <span class="cp-price-chip-main"><strong>{prices.annual.amount}</strong>{prices.annual.per} founders rate</span>
+              <span class="cp-price-chip-save">or {prices.monthly.amount}{prices.monthly.per}{keepMonthly && <>, {monthlyVsApp} the app’s {appMonthly}</>} &middot; locked in while you stay</span>
+            </div>
+          )}
+
+          <!-- A second entry point into the same checkout as the offer card
+               (startCheckout() in the script), so a visitor convinced here
+               doesn't have to scroll to act. Plan follows the offer's
+               toggle, which defaults to annual. -->
+          <form id="hero-checkout-form" class="f-form">
+            <input type="email" id="hero-email-input" class="f-email" placeholder="your@email.com" autocomplete="email" aria-label="Email address" required />
+            <button type="submit" id="hero-checkout-btn" class="cp-btn f-submit">
+              <span id="hero-btn-text">Become a founder ✦</span>
+              <span id="hero-btn-loading" style="display:none;">Taking you to checkout…</span>
+            </button>
+          </form>
+          <p class="cp-small f-under">Secure checkout via Stripe &middot; <a href="#offer">see monthly</a></p>
+          <FounderSpots status={founderStatus} />
         </div>
-        <div class="hero-price-now">
-          <span class="hero-price-amount">$39.97</span>
-          <span class="hero-price-note">/year, founders rate</span>
+        <div class="cp-hero-media">
+          <PhoneShot name={pattern.name} alt={pattern.alt} eager />
         </div>
-      </div>
-      <!-- Checkout lives here as well as in the offer card below: a
-           visitor convinced by the hero shouldn't have to scroll to a
-           second screen and take a second action to act on it. Both forms
-           post through the SAME startCheckout() path (see the script) —
-           this is a second entry point, not a second checkout. Plan
-           follows the toggle below, which defaults to annual; the link
-           underneath is there so monthly isn't hidden from anyone who
-           wants it. -->
-      <form id="hero-checkout-form" class="hero-checkout">
-        <input
-          type="email"
-          id="hero-email-input"
-          class="hero-email"
-          placeholder="your@email.com"
-          autocomplete="email"
-          aria-label="Email address"
-          required
-        />
-        <button type="submit" id="hero-checkout-btn" class="btn-hero-cta">
-          <span id="hero-btn-text">Get Founders Access ✦</span>
-          <span id="hero-btn-loading" style="display:none;">Taking you to checkout…</span>
-        </button>
-      </form>
-      <p class="hero-checkout-fine">
-        Secure checkout via Stripe &middot; cancel anytime &middot;
-        <a href="#offer">see monthly pricing &darr;</a>
-      </p>
-      <div class="hero-counter-text" id="counter-pill-hero" data-state={initialCapReached ? 'capped' : 'open'}>
-        {initialUnavailable ? (
-          <span>Founders access is limited to {FOUNDER_CAP} members</span>
-        ) : initialCapReached ? (
-          <span>All 500 founding spots are taken</span>
-        ) : initialShowNumber ? (
-          <span><strong id="counter-num-hero">{initialRemaining}</strong> of {FOUNDER_CAP} founding spots remain</span>
-        ) : (
-          <span id="counter-text-hero">Founding spots open</span>
-        )}
       </div>
     </div>
+  </section>
+
+  <!-- 2. THE FEELING -->
+  <Recognition
+    eyebrow="YOU KNOW THE FEELING"
+    lines={[
+      'The same number, three times before lunch.',
+      'A dream that follows you around all day.',
+      'A stranger who says the exact thing you needed to hear.',
+    ]}
+    turn="On its own, each one is a moment. Kept together, they become a conversation."
+    bg="ridge-birds"
+    position="center 40%"
+  />
+
+  <div class="cp-wrap">
+    <!-- 3. FREE / PREMIUM / FOUNDERS -->
+    <section class="cp-section" aria-labelledby="f-compare-h">
+      <p class="cp-eyebrow cp-center">THE SAME PREMIUM, FOR LESS</p>
+      <h2 id="f-compare-h" class="cp-h2">Everything in Premium. <em>At the founders rate.</em></h2>
+      <div class="f-table" role="table" aria-label="Free, Premium in the app, and Founders compared">
+        <div class="f-row f-head" role="row">
+          <span role="columnheader"></span>
+          <span role="columnheader">Free</span>
+          <span role="columnheader">Premium in the app</span>
+          <span role="columnheader" class="lit">Founders</span>
+        </div>
+        {compare.map((r) => (
+          <div class="f-row" role="row">
+            <span role="rowheader">{r.label}</span>
+            <span role="cell" data-label="Free">{r.free}</span>
+            <span role="cell" data-label="In the app">{r.app}</span>
+            <span role="cell" data-label="Founders" class="lit">{r.founder}</span>
+          </div>
+        ))}
+      </div>
+      {keepMonthly && (
+        <p class="cp-compare-save">Founders pay {monthlyVsApp} the app’s monthly price, and keep their rate for as long as they stay.</p>
+      )}
+    </section>
   </div>
 
-  <!-- ═══ 2. PROOF IT'S REAL ═══ -->
-  <div class="proof">
-    <p class="proof-note">Whisp is live now on iOS and Android — this isn't a waitlist for something that doesn't exist yet.</p>
-    <!-- These are the actual App Store listing frames, shown as listing
-         frames rather than cropped into fake device bezels. That is the
-         point of this section: the claim is "Whisp is live, this isn't a
-         waitlist", and the literal store creative proves it better than a
-         bare screenshot in a rounded rectangle. They also carry their own
-         headlines, so they need enough width to stay legible - hence the
-         larger sizing and the drop to a 2-up / 1-up on smaller screens
-         rather than three cramped columns. -->
-    <div class="proof-shots">
-      <figure class="proof-shot proof-shot--offset">
+  <!-- 4. IT'S REAL (full-bleed band) -->
+  <section class="cp-band" aria-labelledby="f-live-h">
+    <HeroBg name="journal-dusk" scrim="band" position="center 60%" />
+    <div class="cp-wrap">
+      <p class="cp-eyebrow cp-center">LIVE NOW ON IOS AND ANDROID</p>
+      <h2 id="f-live-h" class="cp-h2">Not a waitlist. <em>An app you can open tonight.</em></h2>
+      <div class="f-shots">
         <img src="/store-1-notice.jpg" alt="Whisp App Store listing: Notice what life is whispering — the home screen showing signs logged and this week's Weave" loading="lazy" width="620" height="1341" />
-      </figure>
-      <figure class="proof-shot proof-shot--lead">
-        <img src="/store-2-dreams.jpg" alt="Whisp App Store listing: Dreams into insight — logging a dream and the reflection it produced" loading="lazy" width="620" height="1341" />
-      </figure>
-      <figure class="proof-shot proof-shot--offset">
+        <img class="lead" src="/store-2-dreams.jpg" alt="Whisp App Store listing: Dreams into insight — logging a dream and the reflection it produced" loading="lazy" width="620" height="1341" />
         <img src="/store-3-weave.jpg" alt="Whisp App Store listing: Receive your weekly Weave — a written reflection for the week with chakra and golden-ratio resonance" loading="lazy" width="620" height="1341" />
-      </figure>
-    </div>
-    <div class="proof-links">
-      <a href="https://apps.apple.com/app/id6777561873" class="store-link">App Store ↗</a>
-      <a href="https://play.google.com/store/apps/details?id=com.eyeswidewellness.whisp&pcampaignid=web_founders" class="store-link">Google Play ↗</a>
-    </div>
-  </div>
-
-  <!-- ═══ 3. WHAT PREMIUM UNLOCKS — outcomes, not features ═══ -->
-  <div class="outcomes">
-    <p class="section-eyebrow">WHAT CHANGES WITH PREMIUM</p>
-    <h2 class="outcomes-heading">One price. Everything unlocked.</h2>
-    <div class="outcomes-grid">
-      <div class="outcome-card">
-        <span class="outcome-mark">✦</span>
-        <div><strong>Every sign gets a reflection</strong><span>Never rationed to a handful a month.</span></div>
       </div>
-      <div class="outcome-card">
-        <span class="outcome-mark">✦</span>
-        <div><strong>See further back than 90 days</strong><span>Free shows you a window. Founders see the whole span — and the connections only visible across it.</span></div>
-      </div>
-      <div class="outcome-card">
-        <span class="outcome-mark">✦</span>
-        <div><strong>See the threads between them</strong><span>Weekly reflections that draw your signs, dreams and entries into one picture.</span></div>
-      </div>
-      <div class="outcome-card">
-        <span class="outcome-mark">✦</span>
-        <div><strong>Dreams explored in depth</strong><span>Archetypes, recurring symbols, and how they echo what you notice awake.</span></div>
-      </div>
-      <div class="outcome-card">
-        <span class="outcome-mark">✦</span>
-        <div><strong>A picture for what a sign evokes</strong><span>AI-generated imagery, not a stock icon.</span></div>
-      </div>
-      <div class="outcome-card">
-        <span class="outcome-mark">✦</span>
-        <div><strong>Celestial &amp; sacred context</strong><span>Moon phase, retrogrades, and scripture that speaks to the moment — if that's part of how you see things.</span></div>
-      </div>
-      <div class="outcome-card">
-        <span class="outcome-mark">✦</span>
-        <div><strong>Share a reflection with someone you love</strong><span>Gifted reflections, no account needed on their end.</span></div>
-      </div>
-      <div class="outcome-card outcome-card--highlight">
-        <span class="outcome-mark">✦</span>
-        <div><strong>Everything we ship next</strong><span>Included, not upsold separately — for as long as you're a founder.</span></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══ 4. PRICE — annual first ═══ -->
-  <div class="offer-wrap" id="offer">
-    <div class="offer-card">
-      <p class="offer-eyebrow">✦ FOUNDERS PRICE</p>
-
-      <div class="plan-toggle">
-        <button class="plan-btn active" id="btn-annual" data-plan="annual">
-          Annual <span class="save-badge">SAVE 58%</span>
-        </button>
-        <button class="plan-btn" id="btn-monthly" data-plan="monthly">
-          Monthly
-        </button>
-      </div>
-
-      <div class="price-was-row">
-        <span class="price-was" id="price-was">$95.88/yr standard</span>
-      </div>
-      <div class="price-row">
-        <span class="price" id="price-display">$39.97</span>
-        <span class="price-note" id="price-note">/year · cancel anytime</span>
-      </div>
-      <p class="price-compare" id="price-compare">You save $55.91/yr — roughly 58% less than standard, locked in for as long as you stay subscribed.</p>
-      <p class="offer-includes">Includes everything above — every reflection, your full history, dreams in depth, and everything we ship next.</p>
-
-      <form id="checkout-form">
-        <input
-          type="email"
-          id="email-input"
-          placeholder="your@email.com"
-          autocomplete="email"
-          required
-        />
-        <button type="submit" id="checkout-btn">
-          <span id="btn-text">Get Founders Access ✦</span>
-          <span id="btn-loading" style="display:none;">Taking you to checkout…</span>
-        </button>
-      </form>
-
-      <p class="fine">
-        Secure checkout via Stripe · Your account is created automatically after payment ·
-        You'll receive an email to set your password. The founders rate is locked in for as long as your subscription stays active.
-      </p>
-      <p class="fine">
-        Already a founder? <a href="https://billing.stripe.com/p/login/6oU3cueNia957wD15J5EY00" target="_blank" rel="noopener">Manage or cancel your subscription</a> with the email you checked out with.
+      <p class="f-stores">
+        <a href="https://apps.apple.com/app/id6777561873" class="cp-link">App Store ↗</a>
+        <a href="https://play.google.com/store/apps/details?id=com.eyeswidewellness.whisp&pcampaignid=web_founders" class="cp-link">Google Play ↗</a>
       </p>
     </div>
+  </section>
+
+  <div class="cp-wrap">
+    <!-- 5. WHAT PREMIUM INCLUDES -->
+    <section class="cp-section">
+      <PremiumIncludes heading="What founders get" />
+    </section>
+
+    <!-- 6. AFTER YOU PAY -->
+    <section class="cp-section" aria-labelledby="f-after-h">
+      <h2 id="f-after-h" class="cp-h2">What happens next</h2>
+      <ol class="cp-steps">
+        <li class="cp-step"><span class="cp-step-n">1</span><span><strong>Check out with your email.</strong> Secure, through Stripe.</span></li>
+        <li class="cp-step"><span class="cp-step-n">2</span><span><strong>Set your password</strong> from the email that arrives a few minutes later. Your account is already made, with premium on.</span></li>
+        <li class="cp-step"><span class="cp-step-n">3</span><span><strong>Open Whisp and sign in.</strong> Already have the app? Use the same email, and everything you’ve logged stays where it is.</span></li>
+      </ol>
+    </section>
+
+    <!-- 7. THE OFFER -->
+    <section class="cp-section cp-offer" id="offer" aria-labelledby="f-offer-h" data-sticky-stop>
+      <div class="cp-offer-card f-offer">
+        <p class="cp-eyebrow cp-center">✦ FOUNDERS RATE</p>
+        <h2 id="f-offer-h" class="cp-h2">Become a founder</h2>
+        <FounderSpots status={founderStatus} />
+
+        {priceCopy ? (
+          <>
+            <div class="f-toggle" role="radiogroup" aria-label="Billing">
+              <button type="button" class="f-plan active" id="btn-annual" data-plan="annual" role="radio" aria-checked="true">
+                Annual{keepAnnual && <span class="f-save">Best value</span>}
+              </button>
+              <button type="button" class="f-plan" id="btn-monthly" data-plan="monthly" role="radio" aria-checked="false">Monthly</button>
+            </div>
+            <div class="f-price-row">
+              <span class="f-price" id="price-display">{priceCopy.annual.price}</span>
+              <span class="f-per" id="price-note">{priceCopy.annual.note}</span>
+            </div>
+            <p class="f-compare" id="price-compare">{priceCopy.annual.compare}</p>
+          </>
+        ) : (
+          <div class="f-toggle" role="radiogroup" aria-label="Billing">
+            <button type="button" class="f-plan active" id="btn-annual" data-plan="annual" role="radio" aria-checked="true">Annual</button>
+            <button type="button" class="f-plan" id="btn-monthly" data-plan="monthly" role="radio" aria-checked="false">Monthly</button>
+          </div>
+        )}
+
+        <form id="checkout-form" class="f-form f-form--stack">
+          <input type="email" id="email-input" class="f-email" placeholder="your@email.com" autocomplete="email" aria-label="Email address" required />
+          <button type="submit" id="checkout-btn" class="cp-btn cp-btn--wide f-submit">
+            <span id="btn-text">Become a founder ✦</span>
+            <span id="btn-loading" style="display:none;">Taking you to checkout…</span>
+          </button>
+        </form>
+        <TrustRow items={['Cancel anytime', 'Rate kept while you stay', 'Your data is never sold']} />
+        <p class="cp-small cp-center f-fine">Secure checkout via Stripe. Your account is created automatically after payment, and you’ll get an email to set your password.</p>
+        <p class="cp-small cp-center">Already a founder? <a href="https://billing.stripe.com/p/login/6oU3cueNia957wD15J5EY00" target="_blank" rel="noopener">Manage or cancel your subscription</a> with the email you checked out with.</p>
+        {priceCopy && <script type="application/json" id="price-copy" set:html={JSON.stringify(priceCopy)} />}
+      </div>
+    </section>
+
+    <!-- 8. THE BUNDLE -->
+    {bundle && (
+      <section class="cp-section f-bundle" aria-labelledby="f-bundle-h">
+        <div class="f-bundle-card">
+          <div class="f-bundle-fan" aria-hidden="true">
+            <img src="/images/campaign/wealspring/rose.webp" width="300" height="498" alt="" loading="lazy" />
+            <img src="/images/campaign/wealspring/the-aurora.webp" width="300" height="498" alt="" loading="lazy" />
+            <img src="/images/campaign/wealspring/gray-wolf.webp" width="300" height="498" alt="" loading="lazy" />
+          </div>
+          <div>
+            <p class="cp-eyebrow">WHISP + WEALSPRING</p>
+            <h2 id="f-bundle-h" class="f-bundle-h">Draw cards too?</h2>
+            <p class="f-bundle-text">The founder bundle adds Wealspring: every deck and expansion, {WEALSPRING_PREMIUM.cards} cards, and every card you draw comes home to your Whisp journal. <strong>{bundle.annual.amount}{bundle.annual.per}</strong> for both apps.</p>
+            <a href="/bundle" class="cp-link" data-analytics="founders_bundle_link">See the founder bundle →</a>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- 9. QUESTIONS -->
+    <section class="cp-section" aria-labelledby="f-faq-h">
+      <h2 id="f-faq-h" class="cp-h2">Questions</h2>
+      <div class="cp-faq">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}{f.link && <> <a href={f.link.href} target="_blank" rel="noopener">{f.link.text}</a>{f.link.after}</>}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <PrivateByDefault />
   </div>
 
-  <!-- ═══ 5. HONEST SCARCITY ═══ -->
-  <div class="scarcity">
-    <div class="counter-pill counter-pill--large" id="counter-pill-scarcity" data-state={initialCapReached ? 'capped' : 'open'}>
-      {initialUnavailable ? (
-        <span>Founders access is limited to {FOUNDER_CAP} members</span>
-      ) : initialCapReached ? (
-        <span>All 500 founding spots are taken</span>
-      ) : initialShowNumber ? (
-        <span><strong id="counter-num-scarcity">{initialRemaining}</strong> of {FOUNDER_CAP} founding spots remain</span>
-      ) : (
-        <span id="counter-text-scarcity">Founding spots open</span>
-      )}
+  <!-- 10. CLOSE -->
+  <section class="cp-band cp-closing">
+    <HeroBg name="lake-sunrise" scrim="band" position="center 55%" />
+    <div class="cp-wrap">
+      <h2 class="cp-h2">Life is always speaking. <em>Keep what it says.</em></h2>
+      <p class="f-close-text">Once the {FOUNDER_CAP} founding places are gone, the founders rate doesn’t come back.</p>
+      <div class="cp-actions f-close-actions">
+        <a href="#offer" class="cp-btn" data-analytics="founders_close_cta">Become a founder</a>
+      </div>
     </div>
-    <p class="scarcity-note">Once the 500 are gone, standard pricing applies to anyone who joins after — the founders rate doesn't come back.</p>
-  </div>
+  </section>
 
-  <!-- ═══ 6. FAQ ═══ -->
-  <div class="faq-wrap">
-    <p class="section-eyebrow">QUESTIONS</p>
-    <div class="faq-list">
-      <details class="faq-item">
-        <summary class="faq-q">What happens after I pay?</summary>
-        <p class="faq-a">Your account is created automatically and premium is active immediately. You'll get an email within a few minutes with a link to set your password — sign in with the same email address and download the app.</p>
-      </details>
-      <details class="faq-item">
-        <summary class="faq-q">Does this work on both iOS and Android?</summary>
-        <p class="faq-a">Yes. Whisp is live on both the App Store and Google Play, and premium works identically on either.</p>
-      </details>
-      <details class="faq-item">
-        <summary class="faq-q">What if I already downloaded the free app?</summary>
-        <p class="faq-a">Use the same email address at checkout. Premium attaches to your existing account — you won't end up with a duplicate, and everything you've already logged stays exactly where it is.</p>
-      </details>
-      <details class="faq-item">
-        <summary class="faq-q">Can I cancel? What happens to my data?</summary>
-        <p class="faq-a">Cancel anytime from the app or your Stripe receipt — no phone call, no retention flow. Your data stays yours: full export is available, and permanent deletion is available on request. Nothing is sold to third parties.</p>
-      </details>
-      <details class="faq-item">
-        <summary class="faq-q">Is the founders rate really locked?</summary>
-        <p class="faq-a">Yes — as long as your subscription stays active, you keep paying the founders rate even after standard pricing rises. Cancelling and resubscribing later would be at whatever the current rate is then.</p>
-      </details>
-      <details class="faq-item">
-        <summary class="faq-q">Do I have to be spiritual or religious to use Whisp?</summary>
-        <p class="faq-a">Not at all. Whisp is belief-aware, not belief-prescriptive — you choose which frameworks (if any) the AI draws on. Plenty of people use it purely as a pattern journal.</p>
-      </details>
-    </div>
-  </div>
+  <Footer />
 
-  <!-- ═══ 7. RISK REVERSAL ═══ -->
-  <div class="risk-reversal">
-    <div class="risk-item"><span class="risk-mark">✓</span> Cancel anytime, no retention flow</div>
-    <div class="risk-item"><span class="risk-mark">✓</span> Full data export on request</div>
-    <div class="risk-item"><span class="risk-mark">✓</span> Permanent deletion available</div>
-    <div class="risk-item"><span class="risk-mark">✓</span> Your data is never sold</div>
-  </div>
-
-  <!-- ═══ 8. FINAL CTA ═══ -->
-  <div class="final-cta">
-    <p class="final-cta-headline">312 spots or 3 — the offer is the same either way.<br/>The number just tells you how much longer it lasts.</p>
-    <div class="counter-pill" id="counter-pill-final" data-state={initialCapReached ? 'capped' : 'open'}>
-      {initialUnavailable ? (
-        <span>Founders access is limited to {FOUNDER_CAP} members</span>
-      ) : initialCapReached ? (
-        <span>All 500 founding spots are taken</span>
-      ) : initialShowNumber ? (
-        <span><strong id="counter-num-final">{initialRemaining}</strong> of {FOUNDER_CAP} founding spots remain</span>
-      ) : (
-        <span id="counter-text-final">Founding spots open</span>
-      )}
-    </div>
-    <a href="#offer" class="btn-hero-cta">Get Founders Access ✦</a>
-  </div>
-
-  <p class="footer-mark">getwhisp.app</p>
-
-</section>
+  <StickyCta note={prices ? `${prices.annual.amount}${prices.annual.per.replace('/year', '/yr')} · founders rate` : undefined}>
+    <a href="#offer" class="cp-btn cp-btn--sticky" data-analytics="founders_sticky_cta">Become a founder</a>
+  </StickyCta>
+</div>
 
 <script>
-  let selectedPlan = 'annual';
+  let selectedPlan: 'annual' | 'monthly' = 'annual';
 
   const btnMonthly = document.getElementById('btn-monthly') as HTMLButtonElement;
   const btnAnnual  = document.getElementById('btn-annual')  as HTMLButtonElement;
-  const priceEl    = document.getElementById('price-display') as HTMLSpanElement;
-  const noteEl     = document.getElementById('price-note')   as HTMLSpanElement;
-  const wasEl      = document.getElementById('price-was')    as HTMLSpanElement;
-  const compareEl  = document.getElementById('price-compare') as HTMLParagraphElement;
-
-  const PRICE_COPY = {
-    annual:  { price: '$39.97', note: '/year · cancel anytime',  was: '$95.88/yr standard', compare: 'You save $55.91/yr — roughly 58% less than standard, locked in for as long as you stay subscribed.' },
-    monthly: { price: '$3.99',  note: '/month · cancel anytime', was: '$7.99/mo standard',   compare: 'You save $4.00/mo — roughly 50% less than standard, locked in for as long as you stay subscribed.' },
-  };
+  const priceEl    = document.getElementById('price-display');
+  const noteEl     = document.getElementById('price-note');
+  const compareEl  = document.getElementById('price-compare');
+  let PRICE_COPY: Record<string, { price: string; note: string; compare: string }> | null = null;
+  try { PRICE_COPY = JSON.parse(document.getElementById('price-copy')?.textContent || 'null'); } catch (e) {}
 
   function selectPlan(plan: 'annual' | 'monthly') {
     selectedPlan = plan;
-    btnAnnual.classList.toggle('active', plan === 'annual');
-    btnMonthly.classList.toggle('active', plan === 'monthly');
-    priceEl.textContent = PRICE_COPY[plan].price;
-    noteEl.textContent = PRICE_COPY[plan].note;
-    wasEl.textContent = PRICE_COPY[plan].was;
-    compareEl.textContent = PRICE_COPY[plan].compare;
+    [btnAnnual, btnMonthly].forEach((b) => {
+      const on = b.dataset.plan === plan;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-checked', String(on));
+    });
+    if (PRICE_COPY && priceEl && noteEl && compareEl) {
+      priceEl.textContent = PRICE_COPY[plan].price;
+      noteEl.textContent = PRICE_COPY[plan].note;
+      compareEl.textContent = PRICE_COPY[plan].compare;
+    }
   }
 
   btnAnnual.addEventListener('click', () => selectPlan('annual'));
@@ -413,640 +428,89 @@ const initialShowNumber = !initialUnavailable && !initialCapReached
       startCheckout(email, heroBtn, heroText, heroSpin, 'hero');
     });
   }
-
-  // Re-fetch the live count on load — the server-rendered number above is
-  // correct at request time, but this keeps a page left open in a tab from
-  // drifting more than the 5-minute cache window. Always rebuilds the
-  // pill's full innerHTML (rather than patching a number in place) since
-  // which case applies (capped / real number / neutral "spots open") can
-  // change between the server render and this fetch, and each case has a
-  // different DOM shape.
-  //
-  // Keep in sync with FOUNDER_REVEAL_THRESHOLD in src/lib/founderCount.ts
-  // — this script can't import a TS module at runtime.
-  const FOUNDER_REVEAL_THRESHOLD = 25;
-  fetch('/api/founder-count')
-    .then(r => r.json())
-    .then(data => {
-      if (!data.available) return; // Stripe was unreachable — leave the server-rendered value as-is
-      const pills = ['hero', 'scarcity', 'final'].map(id => document.getElementById(`counter-pill-${id}`));
-      pills.forEach((pill) => {
-        if (!pill) return;
-        if (data.capReached) {
-          pill.dataset.state = 'capped';
-          pill.innerHTML = '<span>All 500 founding spots are taken</span>';
-        } else if (typeof data.count === 'number' && data.count < FOUNDER_REVEAL_THRESHOLD) {
-          pill.dataset.state = 'open';
-          pill.innerHTML = '<span>Founding spots open</span>';
-        } else {
-          pill.dataset.state = 'open';
-          pill.innerHTML = `<span><strong>${data.remaining}</strong> of 500 founding spots remain</span>`;
-        }
-      });
-    })
-    .catch(() => {}); // silent — server-rendered value stays as the fallback
+  // The founder count refreshes itself (components/campaign/FounderSpots).
 </script>
 
 </MinimalLayout>
 
 <style>
-  .founders-page {
-    min-height: 100vh;
-    background: linear-gradient(180deg, #07041a 0%, #0e0830 40%, #050212 100%);
-    color: #faf8f3;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  .cp-h2 em, .cp-h1 em { font-style: italic; color: var(--cp-gold); }
+
+  /* Email + button, in the hero (inline) and the offer (stacked) */
+  .f-form { display: flex; gap: 10px; max-width: 460px; margin-top: 4px; }
+  .f-form--stack { flex-direction: column; max-width: none; margin-top: 18px; }
+  .f-email {
+    flex: 1; min-width: 0; font: inherit; font-size: 15px; color: var(--cream);
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 12px; padding: 14px 16px;
+  }
+  .f-email::placeholder { color: var(--cp-text-faint); }
+  .f-email:focus { outline: none; border-color: rgba(240, 192, 64, 0.6); background: rgba(255, 255, 255, 0.09); }
+  .f-form--stack .f-submit { width: 100%; justify-content: center; }
+  .f-submit { white-space: nowrap; border: none; cursor: pointer; font: inherit; }
+  .f-submit:disabled { opacity: 0.6; cursor: default; }
+  .f-under { margin: 10px 0 14px; }
+  .f-under a { color: var(--cp-text-dim); }
+  @media (max-width: 520px) { .f-form:not(.f-form--stack) { flex-direction: column; } }
+
+  /* Free / app / founders */
+  .f-table { max-width: 900px; margin: 0 auto; border: 1px solid var(--cp-line); border-radius: 18px; overflow: hidden; background: rgba(255, 255, 255, 0.02); }
+  .f-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; }
+  .f-row > span { padding: 15px 18px; font-size: 14.5px; color: var(--cp-text-dim); border-top: 1px solid var(--cp-line); display: flex; align-items: center; }
+  .f-row > span:first-child { color: var(--cream); font-weight: 500; }
+  .f-row > span.lit { color: var(--cp-gold); background: rgba(240, 192, 64, 0.07); font-weight: 500; }
+  .f-head > span { border-top: none; font-size: 10.5px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--cp-text-faint); }
+  .f-head > span.lit { color: var(--cp-gold); }
+  @media (max-width: 720px) {
+    .f-head { display: none; }
+    .f-row { grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--cp-line); }
+    .f-row:first-of-type { border-top: none; }
+    .f-row > span { border-top: none; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 14px 14px; font-size: 13.5px; }
+    .f-row > span:first-child { grid-column: 1 / -1; padding: 16px 14px 2px; font-size: 15px; }
+    .f-row > span:not(:first-child)::before { content: attr(data-label); font-size: 9.5px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--cp-text-faint); }
+    .f-row > span.lit::before { color: var(--cp-gold); }
   }
 
-  /* ── Hero ──────────────────────────────────────────────────────────────── */
-  .hero {
-    position: relative;
-    width: 100%;
-    padding: 80px 24px 56px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    overflow: hidden;
+  /* Store shots */
+  .f-shots { display: flex; justify-content: center; align-items: center; gap: 22px; margin: 8px auto 26px; max-width: 860px; }
+  .f-shots img { width: 30%; max-width: 250px; height: auto; border-radius: 22px; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08); }
+  .f-shots img:not(.lead) { opacity: 0.88; transform: scale(0.92); }
+  .f-stores { display: flex; justify-content: center; gap: 26px; }
+  @media (max-width: 620px) {
+    .f-shots { gap: 10px; }
+    .f-shots img { width: 32%; border-radius: 14px; }
   }
 
-  .hero-bg {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(ellipse at 50% 0%, rgba(149,117,205,0.25) 0%, transparent 60%),
-      radial-gradient(ellipse at 30% 80%, rgba(240,192,64,0.08) 0%, transparent 55%);
+  /* Offer */
+  .f-offer { max-width: 520px; text-align: left; }
+  .f-offer .cp-h2 { margin-bottom: 14px; }
+  .f-offer :global(.cp-spots) { justify-content: center; }
+  .f-toggle { display: flex; margin: 22px auto 18px; width: fit-content; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 4px; background: rgba(0, 0, 0, 0.2); }
+  .f-plan { display: inline-flex; align-items: center; gap: 8px; background: none; border: none; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; color: var(--cp-text-dim); padding: 9px 20px; border-radius: 999px; }
+  .f-plan.active { background: rgba(240, 192, 64, 0.16); color: var(--cp-gold); }
+  .f-save { font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; color: #9fd3b0; }
+  .f-price-row { display: flex; justify-content: center; align-items: baseline; gap: 8px; }
+  .f-price { font-family: var(--font-heading); font-size: 56px; font-weight: 500; line-height: 1; color: var(--cream); }
+  .f-per { color: var(--cp-text-dim); font-size: 15px; }
+  .f-compare { text-align: center; color: var(--cp-text-dim); font-size: 14.5px; line-height: 1.6; margin: 12px auto 0; max-width: 400px; }
+  .f-offer :global(.cp-trust) { justify-content: center; margin-top: 16px; }
+  .f-fine { margin: 14px 0 8px; }
+
+  /* Bundle */
+  .f-bundle-card { display: grid; grid-template-columns: 220px 1fr; gap: 34px; align-items: center; max-width: 760px; margin: 0 auto; padding: 28px 30px; border-radius: 20px; border: 1px solid rgba(240, 192, 64, 0.2); background: rgba(240, 192, 64, 0.04); }
+  .f-bundle-fan { position: relative; height: 190px; }
+  .f-bundle-fan img { position: absolute; left: 50%; top: 50%; width: 104px; height: auto; border-radius: 8px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5); }
+  .f-bundle-fan img:nth-child(1) { transform: translate(-108%, -48%) rotate(-12deg); }
+  .f-bundle-fan img:nth-child(3) { transform: translate(8%, -48%) rotate(12deg); }
+  .f-bundle-fan img:nth-child(2) { transform: translate(-50%, -54%); z-index: 1; }
+  .f-bundle-h { font-family: var(--font-heading); font-size: 30px; font-weight: 400; margin: 6px 0 8px; }
+  .f-bundle-text { color: var(--cp-text-dim); font-size: 15px; line-height: 1.65; margin-bottom: 12px; }
+  .f-bundle-text strong { color: var(--cp-gold); font-weight: 600; }
+  @media (max-width: 620px) {
+    .f-bundle-card { grid-template-columns: 1fr; text-align: center; gap: 10px; padding: 24px 20px; }
+    .f-bundle-fan { height: 170px; }
   }
 
-  .hero-wordmark {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-weight: 300;
-    font-size: 22px;
-    color: rgba(255,248,235,0.6);
-    letter-spacing: 1px;
-    margin-bottom: 40px;
-    position: relative;
-    z-index: 1;
-  }
-
-  .hero-content {
-    position: relative;
-    z-index: 1;
-    max-width: 560px;
-  }
-
-  .eyebrow {
-    font-family: 'Raleway', sans-serif;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 3px;
-    color: #9575CD;
-    margin: 0 0 20px;
-  }
-
-  .headline {
-    font-family: 'Cormorant Garamond', serif;
-    font-weight: 300;
-    font-size: clamp(32px, 8vw, 52px);
-    line-height: 1.15;
-    color: #faf8f3;
-    margin: 0 0 20px;
-  }
-
-  .headline em { font-style: italic; color: #F0C040; }
-
-  .sub {
-    font-family: 'Raleway', sans-serif;
-    font-size: 16px;
-    line-height: 1.7;
-    color: rgba(255,255,255,0.68);
-    max-width: 460px;
-    margin: 0 auto 28px;
-  }
-
-  .hero-price {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 18px;
-  }
-  .hero-price-compare {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .hero-price-was {
-    font-family: 'Raleway', sans-serif;
-    font-size: 13px;
-    color: rgba(255,255,255,0.4);
-    text-decoration: line-through;
-    text-decoration-color: rgba(255,255,255,0.3);
-  }
-  .save-badge--hero {
-    font-size: 10px;
-  }
-  .hero-price-now {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-  }
-  .hero-price-amount {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 44px;
-    color: #F0C040;
-  }
-  .hero-price-note {
-    font-family: 'Raleway', sans-serif;
-    font-size: 13px;
-    color: rgba(255,255,255,0.5);
-  }
-
-  .counter-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    border-radius: 999px;
-    background: rgba(240,192,64,0.08);
-    border: 0.5px solid rgba(240,192,64,0.3);
-    font-family: 'Raleway', sans-serif;
-    font-size: 12.5px;
-    color: rgba(255,255,255,0.75);
-    margin-bottom: 24px;
-  }
-  .counter-pill strong { color: #F0C040; font-weight: 700; }
-  .counter-pill[data-state="capped"] {
-    background: rgba(255,255,255,0.05);
-    border-color: rgba(255,255,255,0.15);
-    color: rgba(255,255,255,0.5);
-  }
-  .counter-pill--large { font-size: 14px; padding: 10px 20px; margin-bottom: 12px; }
-
-  .hero-counter-text {
-    font-family: 'Raleway', sans-serif;
-    font-size: 13px;
-    color: rgba(255,255,255,0.55);
-    margin-top: 14px;
-  }
-  .hero-counter-text strong { color: #F0C040; font-weight: 700; }
-  .hero-counter-text[data-state="capped"] { color: rgba(255,255,255,0.5); }
-
-  /* Was an anchor linking down to #offer; in the hero it is now the
-     submit button of that section's own checkout form, so it needs the
-     button resets (border/appearance/cursor) an anchor never did. The
-     final CTA at the bottom of the page still uses this class on an
-     anchor - the resets are harmless there. */
-  .btn-hero-cta {
-    display: inline-block;
-    background: #F0C040;
-    color: #0a0618;
-    font-family: 'Raleway', sans-serif;
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.3px;
-    padding: 15px 32px;
-    border-radius: 10px;
-    text-decoration: none;
-    border: none;
-    cursor: pointer;
-    appearance: none;
-    white-space: nowrap;
-    transition: background 0.2s ease, opacity 0.2s ease;
-  }
-  .btn-hero-cta:hover { background: #f5cc5c; }
-  .btn-hero-cta:disabled { opacity: 0.6; cursor: default; }
-
-  /* ── HERO CHECKOUT ──
-     Email + submit side by side on desktop so the whole action reads as
-     one step; stacked on narrow screens where a 2-up would squeeze the
-     input below a usable width. */
-  .hero-checkout {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    align-items: stretch;
-    max-width: 460px;
-    margin: 0 auto;
-    flex-wrap: wrap;
-  }
-  .hero-email {
-    flex: 1 1 220px;
-    min-width: 0;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.16);
-    border-radius: 10px;
-    padding: 15px 16px;
-    font-family: 'Raleway', sans-serif;
-    font-size: 14px;
-    color: #fff;
-    outline: none;
-    transition: border-color 0.2s ease, background 0.2s ease;
-  }
-  .hero-email::placeholder { color: rgba(255,255,255,0.32); }
-  .hero-email:focus {
-    border-color: rgba(240,192,64,0.55);
-    background: rgba(255,255,255,0.09);
-  }
-  .hero-checkout-fine {
-    font-family: 'Raleway', sans-serif;
-    font-size: 12px;
-    line-height: 1.6;
-    color: rgba(255,255,255,0.42);
-    margin-top: 12px;
-  }
-  .hero-checkout-fine a {
-    color: rgba(255,255,255,0.62);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-  .hero-checkout-fine a:hover { color: #F0C040; }
-  @media (max-width: 520px) {
-    .hero-checkout { flex-direction: column; max-width: 340px; }
-    .btn-hero-cta { width: 100%; }
-  }
-
-  /* ── Proof ─────────────────────────────────────────────────────────────── */
-  .proof {
-    width: 100%;
-    max-width: 820px;
-    padding: 20px 24px 64px;
-    text-align: center;
-  }
-  .proof-note {
-    font-family: 'Raleway', sans-serif;
-    font-size: 14.5px;
-    color: rgba(255,255,255,0.6);
-    max-width: 480px;
-    margin: 0 auto 36px;
-  }
-  .proof-shots {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    justify-items: center;
-    align-items: start;
-    gap: 22px;
-    max-width: 980px;
-    margin: 0 auto 28px;
-  }
-  .proof-shot {
-    position: relative;
-    border-radius: 26px;
-    padding: 0;
-    transition: transform 0.35s ease;
-  }
-  .proof-shot::before {
-    /* soft glow behind each device so it separates from the equally-dark
-       page background instead of blending into it */
-    content: '';
-    position: absolute;
-    inset: -18px;
-    background: radial-gradient(ellipse at center, rgba(149,117,205,0.22) 0%, transparent 70%);
-    z-index: -1;
-    filter: blur(4px);
-  }
-  .proof-shot img {
-    width: 100%;
-    max-width: 300px;
-    height: auto;
-    display: block;
-    border-radius: 14px;
-    border: 1px solid rgba(255,255,255,0.10);
-    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
-  }
-  .proof-shot--lead { z-index: 1; }
-  .proof-shot--lead img { border-color: rgba(240,192,64,0.28); }
-  /* Slight stagger keeps it from reading as a flat row of three. */
-  .proof-shot--offset { margin-top: 26px; }
-  .proof-shot:hover {
-    transform: translateY(-6px);
-  }
-  .proof-links {
-    display: flex;
-    justify-content: center;
-    gap: 24px;
-  }
-  .store-link {
-    font-family: 'Raleway', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    color: rgba(255,255,255,0.7);
-    text-decoration: underline;
-  }
-
-  /* ── Outcomes ──────────────────────────────────────────────────────────── */
-  .outcomes {
-    width: 100%;
-    max-width: 780px;
-    padding: 16px 24px 56px;
-  }
-  .section-eyebrow {
-    font-family: 'Raleway', sans-serif;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 2.5px;
-    color: #9575CD;
-    text-align: center;
-    margin-bottom: 10px;
-  }
-  .outcomes-heading {
-    font-family: 'Cormorant Garamond', serif;
-    font-weight: 400;
-    font-size: 28px;
-    color: #faf8f3;
-    text-align: center;
-    margin: 0 0 32px;
-  }
-  .outcomes-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-  }
-  .outcome-card {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    background: rgba(255,255,255,0.03);
-    border: 0.5px solid rgba(255,255,255,0.08);
-    border-radius: 14px;
-    padding: 16px 16px;
-  }
-  .outcome-card--highlight {
-    background: rgba(240,192,64,0.06);
-    border-color: rgba(240,192,64,0.25);
-  }
-  .outcome-card div {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .outcome-card strong {
-    font-family: 'Raleway', sans-serif;
-    color: #faf8f3;
-    font-weight: 600;
-    font-size: 13.5px;
-    line-height: 1.4;
-  }
-  .outcome-card span {
-    font-family: 'Raleway', sans-serif;
-    font-size: 13px;
-    line-height: 1.5;
-    color: rgba(255,255,255,0.65);
-  }
-  .outcome-mark {
-    color: #F0C040;
-    flex-shrink: 0;
-    margin-top: 1px;
-    font-size: 15px;
-  }
-
-  @media (max-width: 560px) {
-    .outcomes-grid { grid-template-columns: 1fr; }
-  }
-
-  /* ── Offer card ────────────────────────────────────────────────────────── */
-  .offer-wrap {
-    width: 100%;
-    max-width: 520px;
-    padding: 0 24px 40px;
-    scroll-margin-top: 40px;
-  }
-
-  .offer-card {
-    background: rgba(149,117,205,0.08);
-    border: 0.5px solid rgba(149,117,205,0.3);
-    border-radius: 20px;
-    padding: 32px 28px;
-  }
-
-  .offer-eyebrow {
-    font-family: 'Raleway', sans-serif;
-    font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 2.5px;
-    color: #9575CD;
-    margin: 0 0 20px;
-  }
-
-  .plan-toggle {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 24px;
-  }
-
-  .plan-btn {
-    flex: 1;
-    background: rgba(255,255,255,0.05);
-    border: 0.5px solid rgba(149,117,205,0.25);
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-family: 'Raleway', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    color: rgba(255,255,255,0.45);
-    cursor: pointer;
-    transition: all 0.2s;
-    letter-spacing: 0.5px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-  }
-
-  .plan-btn.active {
-    background: rgba(149,117,205,0.18);
-    border-color: rgba(149,117,205,0.6);
-    color: #faf8f3;
-  }
-
-  .save-badge {
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    color: #F0C040;
-    background: rgba(240,192,64,0.12);
-    border-radius: 4px;
-    padding: 2px 5px;
-  }
-
-  .price-was-row {
-    margin-bottom: 4px;
-  }
-  .price-was {
-    font-family: 'Raleway', sans-serif;
-    font-size: 13px;
-    color: rgba(255,255,255,0.4);
-    text-decoration: line-through;
-    text-decoration-color: rgba(255,255,255,0.3);
-  }
-  .price-row {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .price {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 40px;
-    color: #faf8f3;
-  }
-  .price-note {
-    font-family: 'Raleway', sans-serif;
-    font-size: 12.5px;
-    color: rgba(255,255,255,0.55);
-  }
-  .price-compare {
-    font-family: 'Raleway', sans-serif;
-    font-size: 13px;
-    color: #F0C040;
-    margin-bottom: 10px;
-  }
-  .offer-includes {
-    font-family: 'Raleway', sans-serif;
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: rgba(255,255,255,0.55);
-    margin-bottom: 24px;
-    padding-bottom: 20px;
-    border-bottom: 0.5px solid rgba(255,255,255,0.08);
-  }
-
-  #checkout-form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  #email-input {
-    padding: 14px 16px;
-    border-radius: 10px;
-    border: 0.5px solid rgba(149,117,205,0.3);
-    background: rgba(255,255,255,0.04);
-    color: #faf8f3;
-    font-family: 'Raleway', sans-serif;
-    font-size: 14px;
-  }
-  #email-input::placeholder { color: rgba(255,255,255,0.3); }
-  #checkout-btn {
-    background: #F0C040;
-    color: #0a0618;
-    font-family: 'Raleway', sans-serif;
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.3px;
-    padding: 15px;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-  }
-  #checkout-btn:disabled { opacity: 0.6; cursor: default; }
-
-  .fine {
-    font-family: 'Raleway', sans-serif;
-    font-size: 11.5px;
-    color: rgba(255,255,255,0.45);
-    line-height: 1.6;
-    margin-top: 16px;
-    text-align: center;
-  }
-
-  /* ── Scarcity ──────────────────────────────────────────────────────────── */
-  .scarcity {
-    width: 100%;
-    max-width: 480px;
-    padding: 8px 24px 56px;
-    text-align: center;
-  }
-  .scarcity-note {
-    font-family: 'Raleway', sans-serif;
-    font-size: 13px;
-    color: rgba(255,255,255,0.5);
-    line-height: 1.6;
-  }
-
-  /* ── FAQ ───────────────────────────────────────────────────────────────── */
-  .faq-wrap {
-    width: 100%;
-    max-width: 640px;
-    padding: 16px 24px 56px;
-  }
-  .faq-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .faq-item {
-    background: rgba(255,255,255,0.03);
-    border: 0.5px solid rgba(255,255,255,0.1);
-    border-radius: 12px;
-    padding: 14px 18px;
-  }
-  .faq-q {
-    font-family: 'Raleway', sans-serif;
-    font-size: 14.5px;
-    font-weight: 600;
-    color: #faf8f3;
-    cursor: pointer;
-  }
-  .faq-a {
-    font-family: 'Raleway', sans-serif;
-    font-size: 13.5px;
-    line-height: 1.65;
-    color: rgba(255,255,255,0.65);
-    margin: 12px 0 0;
-  }
-
-  /* ── Risk reversal ─────────────────────────────────────────────────────── */
-  .risk-reversal {
-    width: 100%;
-    max-width: 560px;
-    padding: 8px 24px 56px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
-  .risk-item {
-    font-family: 'Raleway', sans-serif;
-    font-size: 13px;
-    color: rgba(255,255,255,0.7);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .risk-mark { color: #4ecdc4; }
-
-  /* ── Final CTA ─────────────────────────────────────────────────────────── */
-  .final-cta {
-    width: 100%;
-    max-width: 480px;
-    padding: 16px 24px 64px;
-    text-align: center;
-  }
-  .final-cta-headline {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 17px;
-    line-height: 1.5;
-    color: rgba(255,248,235,0.75);
-    margin-bottom: 20px;
-  }
-
-  .footer-mark {
-    font-family: 'Raleway', sans-serif;
-    font-size: 10px;
-    letter-spacing: 1px;
-    color: rgba(255,255,255,0.25);
-    padding-bottom: 40px;
-  }
-
-  @media (max-width: 820px) {
-    .proof-shots { grid-template-columns: minmax(0, 1fr); gap: 26px; max-width: 320px; }
-    .proof-shot--offset { margin-top: 0; }
-  }
-
-  @media (max-width: 480px) {
-    .risk-reversal { grid-template-columns: 1fr; }
-    .proof-shot--offset { margin-top: 0; }
-  }
+  /* Close */
+  .f-close-text { color: var(--cp-text-dim); font-size: 16px; max-width: 520px; margin: -10px auto 26px; }
+  .f-close-actions { justify-content: center; }
 </style>
