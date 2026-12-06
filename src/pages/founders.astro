@@ -49,18 +49,25 @@ const appMonthly = formatCents(APP_PREMIUM.monthly, cur);
 const fullMonthly = formatCents(FULL_PRICE.monthly, cur);
 const fullAnnual = formatCents(FULL_PRICE.annual, cur);
 const fullPriceLine = `After the founders accounts are all purchased, Premium will move to its full price of ${fullMonthly}/month (${fullAnnual}/year). Founders keep the rate they joined at for as long as they stay subscribed.`;
-const annualBestValue = !!prices && prices.monthly.cents * 12 > prices.annual.cents;
+// Founders' discount off that full price, shown from the first screen.
+const offFull = (cents: number, full: number) => full > cents ? Math.round((1 - cents / full) * 100) : 0;
+const saveAnnual = prices ? offFull(prices.annual.cents, FULL_PRICE.annual) : 0;
+const saveMonthly = prices ? offFull(prices.monthly.cents, FULL_PRICE.monthly) : 0;
 
 // What the page's script needs to redraw the offer on the toggle.
 const priceCopy = prices ? {
   annual: {
     price: prices.annual.amount,
     note: `${prices.annual.per} · cancel anytime`,
+    was: `${fullAnnual}/year`,
+    save: saveAnnual ? `${saveAnnual}% off` : '',
     compare: `Premium’s full price will be ${fullAnnual}/year once the founders accounts are all purchased. Yours stays ${prices.annual.amount} for as long as you stay subscribed.`,
   },
   monthly: {
     price: prices.monthly.amount,
     note: `${prices.monthly.per} · cancel anytime`,
+    was: `${fullMonthly}/month`,
+    save: saveMonthly ? `${saveMonthly}% off` : '',
     compare: `Premium’s full price will be ${fullMonthly}/month once the founders accounts are all purchased. Yours stays ${prices.monthly.amount} for as long as you stay subscribed.`,
   },
 } : null;
@@ -108,7 +115,7 @@ const faqs: { q: string; a: string; link?: { href: string; text: string; after: 
 
           {prices && (
             <div class="cp-price-chip">
-              <span class="cp-price-chip-main"><strong>{prices.annual.amount}</strong>{prices.annual.per} founders rate</span>
+              <span class="cp-price-chip-main">{saveAnnual > 0 && <s class="f-was-inline">{fullAnnual}</s>}<strong>{prices.annual.amount}</strong>{prices.annual.per} founders rate{saveAnnual > 0 && <span class="f-off">{saveAnnual}% off</span>}</span>
               <span class="cp-price-chip-save">{fullPriceLine}</span>
             </div>
           )}
@@ -217,10 +224,11 @@ const faqs: { q: string; a: string; link?: { href: string; text: string; after: 
           <>
             <div class="f-toggle" role="radiogroup" aria-label="Billing">
               <button type="button" class="f-plan active" id="btn-annual" data-plan="annual" role="radio" aria-checked="true">
-                Annual{annualBestValue && <span class="f-save">Best value</span>}
+                Annual{saveAnnual > 0 && <span class="f-save">Save {saveAnnual}%</span>}
               </button>
               <button type="button" class="f-plan" id="btn-monthly" data-plan="monthly" role="radio" aria-checked="false">Monthly</button>
             </div>
+            <p class="f-was-row"><span>Full price <s id="price-was">{priceCopy.annual.was}</s></span> <span class="f-off" id="price-save">{priceCopy.annual.save}</span></p>
             <div class="f-price-row">
               <span class="f-price" id="price-display">{priceCopy.annual.price}</span>
               <span class="f-per" id="price-note">{priceCopy.annual.note}</span>
@@ -310,7 +318,9 @@ const faqs: { q: string; a: string; link?: { href: string; text: string; after: 
   const priceEl    = document.getElementById('price-display');
   const noteEl     = document.getElementById('price-note');
   const compareEl  = document.getElementById('price-compare');
-  let PRICE_COPY: Record<string, { price: string; note: string; compare: string }> | null = null;
+  const wasEl      = document.getElementById('price-was');
+  const saveEl     = document.getElementById('price-save');
+  let PRICE_COPY: Record<string, { price: string; note: string; was: string; save: string; compare: string }> | null = null;
   try { PRICE_COPY = JSON.parse(document.getElementById('price-copy')?.textContent || 'null'); } catch (e) {}
 
   function selectPlan(plan: 'annual' | 'monthly') {
@@ -324,6 +334,8 @@ const faqs: { q: string; a: string; link?: { href: string; text: string; after: 
       priceEl.textContent = PRICE_COPY[plan].price;
       noteEl.textContent = PRICE_COPY[plan].note;
       compareEl.textContent = PRICE_COPY[plan].compare;
+      if (wasEl) wasEl.textContent = PRICE_COPY[plan].was;
+      if (saveEl) { saveEl.textContent = PRICE_COPY[plan].save; saveEl.hidden = !PRICE_COPY[plan].save; }
     }
   }
 
@@ -443,7 +455,7 @@ const faqs: { q: string; a: string; link?: { href: string; text: string; after: 
   }
   .f-email::placeholder { color: var(--cp-text-faint); }
   .f-email:focus { outline: none; border-color: rgba(240, 192, 64, 0.6); background: rgba(255, 255, 255, 0.09); }
-  .f-form--stack .f-submit { width: 100%; justify-content: center; }
+  .f-form--stack .f-submit { width: 100%; max-width: none; justify-content: center; }
   .f-submit { white-space: nowrap; border: none; cursor: pointer; font: inherit; }
   .f-submit:disabled { opacity: 0.6; cursor: default; }
   .f-under { margin: 10px 0 14px; }
@@ -486,6 +498,11 @@ const faqs: { q: string; a: string; link?: { href: string; text: string; after: 
   .f-plan { display: inline-flex; align-items: center; gap: 8px; background: none; border: none; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; color: var(--cp-text-dim); padding: 9px 20px; border-radius: 999px; }
   .f-plan.active { background: rgba(240, 192, 64, 0.16); color: var(--cp-gold); }
   .f-save { font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; color: #9fd3b0; }
+  .f-was-row { text-align: center; color: var(--cp-text-faint); font-size: 14px; margin-bottom: 6px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+  .f-was-row s, .f-was-inline { text-decoration-color: rgba(240, 192, 64, 0.75); }
+  .f-was-inline { color: var(--cp-text-faint); font-size: 17px; margin-right: 8px; }
+  .f-off { display: inline-block; margin-left: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(159, 211, 176, 0.14); color: #9fd3b0; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; vertical-align: middle; }
+  .f-was-row .f-off { margin-left: 0; }
   .f-price-row { display: flex; justify-content: center; align-items: baseline; gap: 8px; }
   .f-price { font-family: var(--font-heading); font-size: 56px; font-weight: 500; line-height: 1; color: var(--cream); }
   .f-per { color: var(--cp-text-dim); font-size: 15px; }
