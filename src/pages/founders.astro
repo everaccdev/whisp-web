@@ -13,7 +13,7 @@
 // charges (lib/stripePrices founderPrices()); when Stripe can't be read the
 // page shows no price rather than a guessed one. The only other prices are
 // the full price Premium moves to once the founder places are taken
-// (FULL_PRICE), always shown with the sentence saying when.
+// (lib/stripePrices PREMIUM_FULL_PRICE), always shown with the sentence saying when.
 export const prerender = false;
 
 import MinimalLayout from '../layouts/MinimalLayout.astro';
@@ -26,8 +26,9 @@ import FounderSpots from '../components/campaign/FounderSpots.astro';
 import PremiumIncludes from '../components/campaign/PremiumIncludes.astro';
 import Recognition from '../components/campaign/Recognition.astro';
 import PrivateByDefault from '../components/campaign/PrivateByDefault.astro';
+import StoreProof from '../components/campaign/StoreProof.astro';
 import { getFounderCount, FOUNDER_CAP } from '../lib/founderCount';
-import { founderPrices, bundlePrices, formatCents, WEALSPRING_PREMIUM } from '../lib/stripePrices';
+import { founderPrices, bundlePrices, fullPrice, WEALSPRING_PREMIUM } from '../lib/stripePrices';
 import '../styles/campaign.css';
 
 const [founderStatus, prices, bundle] = await Promise.all([
@@ -36,17 +37,12 @@ const [founderStatus, prices, bundle] = await Promise.all([
   bundlePrices(),
 ]);
 
-// Premium's full price, which it moves to once the founder places are all
-// taken (the owner's plan, Dec 2026). Founders keep their rate.
-const FULL_PRICE = { monthly: 799, annual: 9588 };
-const cur = prices?.annual.currency ?? 'usd';
-const fullMonthly = formatCents(FULL_PRICE.monthly, cur);
-const fullAnnual = formatCents(FULL_PRICE.annual, cur);
-const fullPriceLine = `After the founders accounts are all purchased, Premium will move to its full price of ${fullMonthly}/month (${fullAnnual}/year). Founders keep the rate they joined at for as long as they stay subscribed.`;
-// Founders' discount off that full price, shown from the first screen.
-const offFull = (cents: number, full: number) => full > cents ? Math.round((1 - cents / full) * 100) : 0;
-const saveAnnual = prices ? offFull(prices.annual.cents, FULL_PRICE.annual) : 0;
-const saveMonthly = prices ? offFull(prices.monthly.cents, FULL_PRICE.monthly) : 0;
+const full = fullPrice(prices);
+const fullMonthly = full.monthly;
+const fullAnnual = full.annual;
+const fullPriceLine = full.line;
+const saveAnnual = full.saveAnnual;
+const saveMonthly = full.saveMonthly;
 
 // What the page's script needs to redraw the offer on the toggle.
 const priceCopy = prices ? {
@@ -173,23 +169,8 @@ const faqs: { q: string; a: string; link?: { href: string; text: string; after: 
     </section>
   </div>
 
-  <!-- 4. IT'S REAL (full-bleed band) -->
-  <section class="cp-band" aria-labelledby="f-live-h">
-    <HeroBg name="journal-dusk" scrim="band" position="center 60%" />
-    <div class="cp-wrap">
-      <p class="cp-eyebrow cp-center">LIVE NOW ON IOS AND ANDROID</p>
-      <h2 id="f-live-h" class="cp-h2">Not a waitlist. <em>An app you can open tonight.</em></h2>
-      <div class="f-shots">
-        <img src="/store-1-notice.jpg" alt="Whisp App Store listing: Notice what life is whispering — the home screen showing signs logged and this week's Weave" loading="lazy" width="620" height="1341" />
-        <img class="lead" src="/store-2-dreams.jpg" alt="Whisp App Store listing: Dreams into insight — logging a dream and the reflection it produced" loading="lazy" width="620" height="1341" />
-        <img src="/store-3-weave.jpg" alt="Whisp App Store listing: Receive your weekly Weave — a written reflection for the week with chakra and golden-ratio resonance" loading="lazy" width="620" height="1341" />
-      </div>
-      <p class="f-stores">
-        <a href="https://apps.apple.com/app/id6777561873" class="cp-link">App Store ↗</a>
-        <a href="https://play.google.com/store/apps/details?id=com.eyeswidewellness.whisp&pcampaignid=web_founders" class="cp-link">Google Play ↗</a>
-      </p>
-    </div>
-  </section>
+  <!-- 4. IT'S REAL -->
+  <StoreProof campaign="web_founders" />
 
   <div class="cp-wrap">
     <!-- 5. WHAT PREMIUM INCLUDES -->
@@ -472,16 +453,6 @@ const faqs: { q: string; a: string; link?: { href: string; text: string; after: 
     .f-row > span:first-child { grid-column: 1 / -1; padding: 16px 14px 2px; font-size: 15px; }
     .f-row > span:not(:first-child)::before { content: attr(data-label); font-size: 9.5px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--cp-text-faint); }
     .f-row > span.lit::before { color: var(--cp-gold); }
-  }
-
-  /* Store shots */
-  .f-shots { display: flex; justify-content: center; align-items: center; gap: 22px; margin: 8px auto 26px; max-width: 860px; }
-  .f-shots img { width: 30%; max-width: 250px; height: auto; border-radius: 22px; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08); }
-  .f-shots img:not(.lead) { opacity: 0.88; transform: scale(0.92); }
-  .f-stores { display: flex; justify-content: center; gap: 26px; }
-  @media (max-width: 620px) {
-    .f-shots { gap: 10px; }
-    .f-shots img { width: 32%; border-radius: 14px; }
   }
 
   /* Offer */

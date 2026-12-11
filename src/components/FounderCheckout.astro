@@ -5,13 +5,14 @@
 // of it. founders.astro was left untouched because its checkout can't be
 // lifted out cleanly without changing that page: it has two forms (hero and
 // offer card) sharing one startCheckout() and one plan toggle, and the
-// toggle also drives the "standard price / SAVE %" anchor copy that these
-// campaign pages must not show. If you change how checkout works, change it
-// in both places:
+// toggle also drives that page's own price copy. Both show Premium's full
+// price (lib/stripePrices PREMIUM_FULL_PRICE) struck through, always with
+// the sentence saying when it starts. If you change how checkout works,
+// change it in both places:
 //   - request body to /api/checkout: { email, plan, utm } (utm = whisp_utm)
 //   - website_checkout_started event (here with an extra `placement`)
 //   - cap_reached handling: alert, then reload
-import type { PriceLabel } from '../lib/stripePrices';
+import { fullPrice, type PriceLabel } from '../lib/stripePrices';
 
 interface Props {
   placement: 'founders' | 'noticed';
@@ -20,19 +21,25 @@ interface Props {
   prices: { annual: PriceLabel; monthly: PriceLabel };
 }
 const { placement, prices } = Astro.props;
+const full = fullPrice(prices);
+const plans = {
+  annual: { ...prices.annual, was: `${full.annual}/year`, save: full.saveAnnual ? `${full.saveAnnual}% off` : '' },
+  monthly: { ...prices.monthly, was: `${full.monthly}/month`, save: full.saveMonthly ? `${full.saveMonthly}% off` : '' },
+};
 ---
 
 <div class="fc" data-placement={placement}>
   <div class="fc-toggle" role="radiogroup" aria-label="Billing">
-    <button type="button" class="fc-plan active" data-plan="annual" role="radio" aria-checked="true">Annual</button>
+    <button type="button" class="fc-plan active" data-plan="annual" role="radio" aria-checked="true">Annual{full.saveAnnual > 0 && <span class="fc-save">Save {full.saveAnnual}%</span>}</button>
     <button type="button" class="fc-plan" data-plan="monthly" role="radio" aria-checked="false">Monthly</button>
   </div>
 
+  <p class="fc-was">Full price <s data-fc-was>{plans.annual.was}</s> <span class="fc-off" data-fc-off hidden={!plans.annual.save}>{plans.annual.save}</span></p>
   <div class="fc-price-row">
     <span class="fc-price" data-fc-price>{prices.annual.amount}</span>
     <span class="fc-per" data-fc-per>{prices.annual.per}</span>
   </div>
-  <p class="fc-terms">Locked in while you stay subscribed &middot; cancel anytime</p>
+  <p class="fc-terms">{full.line}</p>
 
   <form class="fc-form" data-fc-form>
     <input
@@ -44,7 +51,7 @@ const { placement, prices } = Astro.props;
       required
     />
     <button type="submit" class="fc-submit">
-      <span data-fc-text>Get founder access ✦</span>
+      <span data-fc-text>Become a founder ✦</span>
       <span data-fc-loading style="display:none;">Taking you to checkout…</span>
     </button>
   </form>
@@ -52,7 +59,7 @@ const { placement, prices } = Astro.props;
     Secure checkout via Stripe &middot; Your account is created automatically after payment &middot;
     You'll receive an email to set your password.
   </p>
-  <script type="application/json" data-fc-prices set:html={JSON.stringify(prices)} />
+  <script type="application/json" data-fc-prices set:html={JSON.stringify(plans)} />
 </div>
 
 <script>
@@ -63,6 +70,8 @@ const { placement, prices } = Astro.props;
     const prices = JSON.parse(root.querySelector('[data-fc-prices]')?.textContent || '{}');
     const priceEl = root.querySelector<HTMLElement>('[data-fc-price]')!;
     const perEl = root.querySelector<HTMLElement>('[data-fc-per]')!;
+    const wasEl = root.querySelector<HTMLElement>('[data-fc-was]');
+    const offEl = root.querySelector<HTMLElement>('[data-fc-off]');
     const planBtns = root.querySelectorAll<HTMLButtonElement>('.fc-plan');
     const form = root.querySelector<HTMLFormElement>('[data-fc-form]')!;
     const emailInput = form.querySelector<HTMLInputElement>('.fc-email')!;
@@ -82,6 +91,8 @@ const { placement, prices } = Astro.props;
         });
         priceEl.textContent = prices[selectedPlan].amount;
         perEl.textContent = prices[selectedPlan].per;
+        if (wasEl) wasEl.textContent = prices[selectedPlan].was;
+        if (offEl) { offEl.textContent = prices[selectedPlan].save; offEl.hidden = !prices[selectedPlan].save; }
       });
     });
 
@@ -152,13 +163,19 @@ const { placement, prices } = Astro.props;
     border-color: rgba(149,117,205,0.6);
     color: var(--cream);
   }
+  .fc-save { margin-left: 6px; font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: #9fd3b0; }
+  .fc-was { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: rgba(255,255,255,0.45); margin-bottom: 4px; }
+  .fc-was s { text-decoration-color: rgba(240,192,64,0.75); }
+  .fc-off { padding: 3px 9px; border-radius: 999px; background: rgba(159,211,176,0.14); color: #9fd3b0; font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .fc-off[hidden] { display: none; }
   .fc-price-row { display: flex; align-items: baseline; gap: 8px; }
   .fc-price { font-family: var(--font-heading); font-size: 44px; line-height: 1.1; color: #F0C040; }
   .fc-per { font-size: 13px; color: rgba(255,255,255,0.55); }
   .fc-terms {
     font-size: 13px;
     color: rgba(255,255,255,0.62);
-    margin: 4px 0 22px;
+    line-height: 1.6;
+    margin: 8px 0 22px;
   }
   .fc-form { display: flex; flex-direction: column; gap: 12px; }
   .fc-email {

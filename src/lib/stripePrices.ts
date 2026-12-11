@@ -70,6 +70,26 @@ export async function founderPrices() {
   return annual && monthly ? { annual, monthly } : null;
 }
 
+// Whisp Premium's full price, which it moves to once the 500 founders
+// accounts are all purchased (the owner's plan, Dec 2026; it may go higher
+// later). Founders keep the rate they joined at. Pages show it only with
+// `line` beside it, so it always reads as a plan, never as today's price.
+export const PREMIUM_FULL_PRICE = { monthly: 799, annual: 9588 };
+
+export function fullPrice(prices: { annual: PriceLabel; monthly: PriceLabel } | null) {
+  const cur = prices?.annual.currency ?? 'usd';
+  const monthly = formatCents(PREMIUM_FULL_PRICE.monthly, cur);
+  const annual = formatCents(PREMIUM_FULL_PRICE.annual, cur);
+  const off = (cents: number, full: number) => (full > cents ? Math.round((1 - cents / full) * 100) : 0);
+  return {
+    monthly,
+    annual,
+    saveAnnual: prices ? off(prices.annual.cents, PREMIUM_FULL_PRICE.annual) : 0,
+    saveMonthly: prices ? off(prices.monthly.cents, PREMIUM_FULL_PRICE.monthly) : 0,
+    line: `After the founders accounts are all purchased, Premium will move to its full price of ${monthly}/month (${annual}/year). Founders keep the rate they joined at for as long as they stay subscribed.`,
+  };
+}
+
 // Whisp + Wealspring founders bundle, sold on Wealspring's site. Same lookup
 // keys the founder count and Wealspring's catalog use.
 export async function bundlePrices() {
