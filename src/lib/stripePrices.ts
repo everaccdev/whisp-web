@@ -109,6 +109,8 @@ const WEALSPRING_DECKS = [
   { key: 'deck_trees_forests', cards: 44 },
   { key: 'deck_the_hidden_order', cards: 62 },
   { key: 'deck_ancestry_belonging', cards: 42 },
+  { key: 'deck_the_sacred_many', cards: 110 },
+  { key: 'deck_beasts_legends', cards: 92 },
 ];
 const WEALSPRING_EXPANSIONS = [
   { key: 'expansion_hidden_light', cards: 18 },
