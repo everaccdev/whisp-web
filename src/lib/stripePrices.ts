@@ -120,7 +120,7 @@ const WEALSPRING_DECKS = [
   { key: 'deck_dream_archetypes', cards: 38 },
   { key: 'deck_animal_symbolism', cards: 40 },
   { key: 'deck_crystals_stones', cards: 36 },
-  { key: 'deck_sacred_messengers', cards: 40 },
+  { key: 'deck_sacred_messengers', cards: 41 },
   { key: 'deck_inner_alchemist', cards: 36 },
   { key: 'deck_language_of_flowers', cards: 36 },
   { key: 'deck_love_connection', cards: 36 },
