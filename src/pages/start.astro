@@ -16,7 +16,6 @@ import SearchCantTell from '../components/campaign/SearchCantTell.astro';
 import HowItWorks from '../components/campaign/HowItWorks.astro';
 import PrivateByDefault from '../components/campaign/PrivateByDefault.astro';
 import HeroBg from '../components/campaign/HeroBg.astro';
-import TrustRow from '../components/campaign/TrustRow.astro';
 import StickyCta from '../components/campaign/StickyCta.astro';
 import PremiumIncludes from '../components/campaign/PremiumIncludes.astro';
 import Recognition from '../components/campaign/Recognition.astro';
@@ -58,6 +57,20 @@ const HERO_CARDS = [
   { src: `${ART}/card-cat.webp`, kicker: 'Friday the 13th', title: 'A black cat stopped, and looked up' },
 ];
 
+// Message match: each ad lands on its own eyebrow and headline (story from
+// utm_content, see STORY_BY_UTM_CONTENT; ?s= also works). Only these two
+// lines change; the rest of the page is shared.
+const STORIES = ['all', 'animal', 'timing', 'dreams', 'keep', 'numbers'];
+const DEFAULT_STORY = 'all';
+const HEADLINES: Record<string, { eyebrow: string; h1: string }> = {
+  all: { eyebrow: 'THE JOURNAL FOR SIGNS, DREAMS & SYNCHRONICITIES', h1: 'Keep seeing the same sign? Find out what it means for you.' },
+  numbers: { eyebrow: 'FOR 11:11, 222, 444 AND EVERY NUMBER THAT FOLLOWS YOU', h1: 'Keep seeing the same numbers? Find out what they mean for you.' },
+  animal: { eyebrow: 'FOR THE HAWK, THE FOX, THE BIRD THAT WAITS', h1: 'Saw a hawk? Find out what it means for you, not everyone.' },
+  timing: { eyebrow: 'IT’S NOT JUST WHAT APPEARED. IT’S WHEN.', h1: 'A black cat crossed your path? See what it means right now.' },
+  dreams: { eyebrow: 'FOR THE DREAM YOU CAN’T SHAKE', h1: 'Had a dream you can’t stop thinking about? Find out what it means for your life.' },
+  keep: { eyebrow: 'FOR THE MOMENTS WORTH KEEPING', h1: 'The signs, the dreams, the little moments: keep them, and see what they mean.' },
+};
+
 const LENSES = [
   { src: `${ART}/lens-archetype.webp`, name: 'Archetype reflection' },
   { src: `${ART}/lens-shadow.webp`, name: 'Shadow reflection' },
@@ -69,13 +82,13 @@ const LENSES = [
 ---
 
 <MinimalLayout
-  title="You keep noticing. Now something remembers. · Whisp"
-  description="Numbers, animals, dreams, words that won't leave you alone. Whisp keeps them together, reads each one against your life, and notices what keeps coming back. Free to start on iOS and Android."
+  title="Whisp: the journal for signs, dreams & synchronicities"
+  description="Free forever. Log the number, animal or dream that stopped you, and Whisp writes a reflection on what it means for your life, and shows you what keeps coming back. On iOS and Android."
   ogUrl="https://getwhisp.app/start"
 >
-<StoryScript page="start" stories={['all']} defaultStory="all" />
+<StoryScript page="start" stories={STORIES} defaultStory={DEFAULT_STORY} />
 <div class="cp-page">
-  <header class="cp-topbar cp-topbar--over"><a href="/" class="cp-wordmark">✦ whisp</a></header>
+  <header class="cp-topbar cp-topbar--over"><span class="cp-wordmark">✦ whisp</span></header>
 
   <!-- HOOK -->
   <section class="cp-hero cp-hero--photo" data-sticky-start>
@@ -83,15 +96,16 @@ const LENSES = [
     <div class="cp-wrap">
       <div class="cp-hero-grid">
         <div class="cp-hero-text">
-          <p class="cp-eyebrow">FOR EVERYONE WHO NOTICES</p>
-          <h1 class="cp-h1">You keep noticing. Now something remembers.</h1>
-          <p class="cp-sub">11:11 again. The same bird on the same fence. A dream that won't let go. Whisp keeps them together, reads each one against your life, and notices what keeps coming back.</p>
-          <p class="cp-download-free">Download free</p>
+          {STORIES.map((s) => (
+            <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+              <p class="cp-eyebrow">{HEADLINES[s].eyebrow}</p>
+              <h1 class="cp-h1">{HEADLINES[s].h1}</h1>
+            </div>
+          ))}
+          <p class="cp-sub">Log the number, animal or dream that stopped you. In seconds, Whisp writes a reflection on what it means for <em>your</em> life, not a dictionary answer, and shows you what keeps coming back.</p>
+          <p class="cp-download-free">Get your first reflection free</p>
           <StoreButtons />
-          <p class="cp-price-note">
-            Free to start. Premium: 14 days free, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.
-          </p>
-          <TrustRow items={['Free to start', 'iOS and Android', 'Private by default']} />
+          <p class="cp-price-note">Free forever · Your first reflection in under a minute · Private by default</p>
         </div>
         <div class="cp-start-media">
           <HeroCards cards={HERO_CARDS as any} eager />
@@ -140,8 +154,8 @@ const LENSES = [
     />
     <HowItWorks />
     <section class="cp-section cp-free">
-      <h2 class="cp-h2">Free to start. Premium free for 14 days.</h2>
-      <p class="cp-free-lead">Download Whisp and start keeping what you notice today. When you want everything, try Premium free for 14 days, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.</p>
+      <h2 class="cp-h2">Free forever. Premium free for 14 days.</h2>
+      <p class="cp-free-lead">Download Whisp and keep what you notice, free, for as long as you like. When you want the full experience, try Premium free for 14 days, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.</p>
       <PremiumIncludes heading="" founder={false} />
       <StoreButtons />
     </section>
@@ -155,14 +169,14 @@ const LENSES = [
     <div class="cp-wrap">
       <h2 class="cp-h2">Start keeping what you notice. See what connects.</h2>
       <StoreButtons />
-      <p class="cp-price-note">Free to start · iOS and Android · Private by default</p>
+      <p class="cp-price-note">Free forever · iOS and Android · Private by default</p>
     </div>
   </section>
   <div class="cp-wrap">
     <p class="cp-bottom-link"><a href="https://wealspring.app" class="cp-link" data-analytics="start_wealspring_link">Draw cards too? Try Wealspring, free.</a> · <a href="/noticed" class="cp-link" data-analytics="start_founder_link">Prefer to lock in the founder rate?</a></p>
   </div>
   <Footer />
-  <StickyCta note="Free to start">
+  <StickyCta note="Free forever">
     <StoreButtons />
   </StickyCta>
 </div>
@@ -171,6 +185,8 @@ const LENSES = [
 <style>
   .cp-download-free { margin: 8px 0 10px; font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-light); }
   @media (max-width: 899px) { .cp-download-free { text-align: center; } }
+  /* The sub is set in italic, so its emphasised word turns upright to stand out. */
+  .cp-sub em { font-style: normal; }
   .cp-start-media { display: flex; flex-direction: column; align-items: center; gap: 16px; }
   .cp-free { text-align: center; }
   .cp-free-lead { max-width: 560px; margin: 12px auto 28px; color: var(--cream-dim); line-height: 1.7; }

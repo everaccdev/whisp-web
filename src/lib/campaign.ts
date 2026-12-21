@@ -31,6 +31,15 @@ export const STORY_BY_UTM_CONTENT: Record<string, string> = {
   dreams: 'dreams',
   signs: 'signs',
   sage: 'sage',
+  // /start (Meta ads): each ad's headline
+  hawk: 'animal',
+  blackcat: 'timing',
+  cranes: 'keep',
+  logmoments: 'keep',
+  journaling: 'keep',
+  notice: 'numbers',
+  allinone: 'numbers',
+  leavingclues: 'numbers',
 };
 
 // The cat story's beat (b) names Richard's girlfriend. He hasn't confirmed
