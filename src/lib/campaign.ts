@@ -49,6 +49,12 @@ export const CAT_MENTIONS_GIRLFRIEND = true;
 // Store links: same App Store URL as the homepage hero; Google Play differs
 // only in pcampaignid so installs from /get are attributable in Play Console.
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6777561873';
+
+// App Store Connect provider token (App Analytics → Campaigns → "Generate
+// a campaign link", the pt= value). Public: it appears in every campaign
+// link. When set, /start's App Store buttons become campaign links (ct =
+// <utm_source>_<utm_content>) so App Analytics counts installs per ad.
+export const APP_STORE_PROVIDER_TOKEN = '';
 export const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.eyeswidewellness.whisp&pcampaignid=web_get';
 
 // Which campaign screenshots exist in public/images/campaign/. Read with

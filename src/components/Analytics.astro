@@ -66,9 +66,19 @@
     if (!target) return;
     const name = target.getAttribute('data-analytics');
     if (!name) return;
+    // placement / story / device / page are additive properties (same event
+    // names, so the Meta destination mapping is untouched). Never content.
+    const html = document.documentElement;
     (window as any).posthog?.capture(`website_${name}`, {
       href: (target as HTMLAnchorElement).href || undefined,
-      text: target.textContent?.trim().slice(0, 80),
+      text: target.textContent?.trim().replace(/\s+/g, ' ').slice(0, 80),
+      placement: target.getAttribute('data-analytics-placement') || undefined,
+      story: html.dataset.story || undefined,
+      device: html.dataset.device || undefined,
+      page: window.location.pathname,
+      utm_content: new URLSearchParams(window.location.search).get('utm_content') || undefined,
+      os: isAndroid ? 'android' : isIOS ? 'ios' : 'other',
+      in_app_browser: /FBAN|FBAV|FB_IAB|Instagram/i.test(ua) ? (/Instagram/i.test(ua) ? 'instagram' : 'facebook') : undefined,
     });
   });
 </script>

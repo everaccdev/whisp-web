@@ -1,197 +1,311 @@
 ---
-// /start — the app-trial landing page for every kind of sign: numbers,
-// animals, words, dreams, places. The same funnel as /get (which is about
-// dreams): the hook and the store buttons first, then recognition →
-// contrast → what it's like over time, in Richard's real entries → how it
-// works → what's free and what the trial adds → questions → one last
-// invitation. Founders is a quiet link at the end. Static.
+// /start — where every Meta ad lands. The visitor already clicked an ad that
+// explained Whisp, so the first screen is the install: what you get, one
+// "Download Whisp free" button for their phone's store, accurate free
+// reassurance, and one real reflection to read. Everything below answers
+// the questions left before installing: why it's personal, what builds up
+// over time, what's free, the usual objections. No cross-promotions.
 //
-// The captures are Richard's own sign logs, as on /noticed; their alt text
-// is the same.
+// Message match: the ad's utm_content (or ?s=) picks the eyebrow, headline
+// and the example reflection, before first paint (StoryScript). Nothing
+// rotates during a visit.
+//
+// Facts used here are checked against the app (Dec 2026):
+// - first reflection free, 7 welcome credits, first 5 dream readings free,
+//   free tier never expires, 90 days of history on free
+// - an account is needed (Apple, Google or email); no paywall before the
+//   first reflection
+// - Premium: 14-day trial as shown in the app, $7.99/month or $47.99/year
+// - entry text goes to Anthropic only to write reflections; not sold, not
+//   used to train AI (privacy page §3, the app's AI consent screen)
+// Example entries: Maya and Sam are demo accounts ("Example entry");
+// exit 222 and the black cat are from Richard's (the founder's) own journal.
 import MinimalLayout from '../layouts/MinimalLayout.astro';
 import Footer from '../components/Footer.astro';
 import StoryScript from '../components/campaign/StoryScript.astro';
-import StoreButtons from '../components/campaign/StoreButtons.astro';
-import SearchCantTell from '../components/campaign/SearchCantTell.astro';
-import HowItWorks from '../components/campaign/HowItWorks.astro';
-import PrivateByDefault from '../components/campaign/PrivateByDefault.astro';
-import HeroBg from '../components/campaign/HeroBg.astro';
+import DownloadCta from '../components/campaign/DownloadCta.astro';
 import StickyCta from '../components/campaign/StickyCta.astro';
-import PremiumIncludes from '../components/campaign/PremiumIncludes.astro';
-import Recognition from '../components/campaign/Recognition.astro';
-import Journey from '../components/campaign/Journey.astro';
-import TrialFaq from '../components/campaign/TrialFaq.astro';
-import WhateverFinds from '../components/campaign/WhateverFinds.astro';
-import Lenses from '../components/campaign/Lenses.astro';
-import HeroCards from '../components/campaign/HeroCards.astro';
-import DreamChapter from '../components/campaign/DreamChapter.astro';
 import '../styles/campaign.css';
 
-const IMG = {
-  exit222: { name: 'exit-222.webp', alt: "Richard's Whisp sign log for angel number 222, Monday, October 19, 2026. Whisp's personal reflection begins: \"Exit 222 surfaced on a Monday morning drive when your mind was already holding two things that don't quite fit in the same hand.\"" },
-  slowDown: { name: 'slow-down.webp', alt: "Richard's Whisp sign log for the phrase \"Slow Down\", Saturday, November 14, 2026, with a reflection on three separate voices saying the same thing that afternoon." },
-  pattern: { name: 'pattern-444-555.webp', alt: "Whisp Pattern Story: \"Stability and change have been showing up in the same breath, 19 times in three days or less.\" Across 27 sightings of 444 and 36 of 555, they appeared within three days of each other 19 times." },
-};
-
 const ART = '/images/campaign/start';
-const STEPS = [
-  { when: 'THE FIRST TIME', text: 'A number on a highway sign. An animal where it shouldn’t be. Log it in seconds, with what was on your mind, and Whisp writes a reflection on it against what’s really going on for you.', shot: IMG.exit222, scene: { src: `${ART}/scene-drive.webp`, position: 'center 40%' } },
-  { when: 'THE NEXT DAY', text: 'A black cat crosses in front of the car and stops to look up. That afternoon, two people tell you the same thing: slow down. Whisp puts the three together.', shot: IMG.slowDown, scene: { src: `${ART}/scene-street.webp`, position: '30% center' } },
-  { when: 'OVER THE MONTHS', text: 'When something truly repeats, Whisp tells you, with the evidence: how often, how close together, and what it might mean. And when there isn’t a pattern yet, it says so.', image: { src: `${ART}/pattern-scene.webp`, alt: 'A Whisp Pattern Story on two phones: “222 and 333 have been showing up close to each other with enough consistency to suggest something worth paying quiet attention to.” Eight times, within three days of each other, with what to notice next.', width: 1400, height: 1050 } },
-];
-
-const FINDS = [
-  { src: `${ART}/owl.webp`, caption: 'An owl, at the same hour' },
-  { src: `${ART}/fox.webp`, caption: 'A fox that doesn’t run' },
-  { src: `${ART}/raven.webp`, caption: 'A raven, again' },
-  { src: `${ART}/luna-moth.webp`, caption: 'Something you’ve never seen before' },
-  { src: `${ART}/dragonfly.webp`, caption: 'A dragonfly that won’t leave' },
-  { src: `${ART}/sea-turtle.webp`, caption: 'A dream you can’t shake' },
-];
-
-// The hero picture: three of Richard's real entries as cards (the captures
-// themselves are further down, where there's room to read them).
-const HERO_CARDS = [
-  { src: `${ART}/card-fox.webp`, kicker: 'A Wednesday', title: 'A gray fox, not the usual red' },
-  { src: `${ART}/card-drive.webp`, kicker: 'Monday, the drive in', title: 'Exit 222, again' },
-  { src: `${ART}/card-cat.webp`, kicker: 'Friday the 13th', title: 'A black cat stopped, and looked up' },
-];
-
-// Message match: each ad lands on its own eyebrow and headline (story from
-// utm_content, see STORY_BY_UTM_CONTENT; ?s= also works). Only these two
-// lines change; the rest of the page is shared.
 const STORIES = ['all', 'animal', 'timing', 'dreams', 'keep', 'numbers'];
 const DEFAULT_STORY = 'all';
-const HEADLINES: Record<string, { eyebrow: string; h1: string }> = {
-  all: { eyebrow: 'THE JOURNAL FOR SIGNS, DREAMS & SYNCHRONICITIES', h1: 'Keep seeing the same sign? Find out what it means for you.' },
-  numbers: { eyebrow: 'FOR 11:11, 222, 444 AND EVERY NUMBER THAT FOLLOWS YOU', h1: 'Keep seeing the same numbers? Find out what they mean for you.' },
-  animal: { eyebrow: 'FOR THE HAWK, THE FOX, THE BIRD THAT WAITS', h1: 'Saw a hawk? Find out what it means for you, not everyone.' },
-  timing: { eyebrow: 'IT’S NOT JUST WHAT APPEARED. IT’S WHEN.', h1: 'A black cat crossed your path? See what it means right now.' },
-  dreams: { eyebrow: 'FOR THE DREAM YOU CAN’T SHAKE', h1: 'Had a dream you can’t stop thinking about? Find out what it means for your life.' },
-  keep: { eyebrow: 'FOR THE MOMENTS WORTH KEEPING', h1: 'The signs, the dreams, the little moments: keep them, and see what they mean.' },
+
+type Example = { key: string; what: string; quote: string; source: string; shot: string; alt: string };
+const EXAMPLES: Record<string, Example> = {
+  hawk: {
+    key: 'hawk',
+    what: 'Hawk · a sign log',
+    quote: 'You gave yourself a deadline on Friday morning, and a hawk was circling overhead when you did. That’s not a small thing to sit with. The last time this bird appeared to you — perched on the fence, watching while you wrote the studio idea down for the first time — it arrived in the evening, in a moment of quiet beginning…',
+    source: 'Example entry, as Whisp shows it',
+    shot: 'maya-hawk.webp',
+    alt: 'Example entry in Whisp: the Hawk in the symbol library, Personal tab. The reflection recalls a deadline set on Friday morning and the last time a hawk appeared, perched on the fence while the studio idea was written down.',
+  },
+  dream: {
+    key: 'dream',
+    what: 'The disappearing stairs · a dream log',
+    quote: 'The stairs dissolving under your feet as you climb them — not crumbling dramatically, just quietly disappearing — is a strangely accurate image for what you described in those first weeks at the new office: moving forward while the familiar ground keeps failing to solidify…',
+    source: 'Example entry, as Whisp shows it',
+    shot: 'sam-reading.webp',
+    alt: 'Example entry in Whisp: the dream "The disappearing stairs", with Whisp’s personal reflection connecting it to the first weeks at a new office.',
+  },
+  cat: {
+    key: 'cat',
+    what: 'Black cat · Friday, 6:30 AM',
+    quote: 'A black cat walked out slowly in front of your car on a Friday morning — not darting, not startled, but leisurely, almost deliberately. It paused. It looked up at you. And then it continued left. That unhurried gaze through your windshield is the detail that stays with me…',
+    source: 'From the founder’s own journal',
+    shot: 'black-cat.webp',
+    alt: 'Richard’s Whisp sign log for a black cat, Friday, November 13, 2026, 6:30 AM. The reflection describes the cat walking slowly in front of his car and pausing to look up at him.',
+  },
+  n222: {
+    key: 'n222',
+    what: '222 · Monday, 5:00 AM',
+    quote: 'Exit 222 surfaced on a Monday morning drive when your mind was already holding two things that don’t quite fit in the same hand — the expansive pull of what you’re building, and the quiet dread of contracting into something smaller than yourself again…',
+    source: 'From the founder’s own journal',
+    shot: 'exit-222.webp',
+    alt: 'Richard’s Whisp sign log for angel number 222, Monday, October 19, 2026. The reflection begins: “Exit 222 surfaced on a Monday morning drive when your mind was already holding two things that don’t quite fit in the same hand.”',
+  },
 };
 
-const LENSES = [
-  { src: `${ART}/lens-archetype.webp`, name: 'Archetype reflection' },
-  { src: `${ART}/lens-shadow.webp`, name: 'Shadow reflection' },
-  { src: `${ART}/lens-scripture.webp`, name: 'Sacred passage' },
-  { src: `${ART}/lens-tarot.webp`, name: 'Tarot pull' },
-  { src: `${ART}/lens-iching.webp`, name: 'Hexagram of the day' },
-  { src: `${ART}/lens-places.webp`, name: 'Places' },
+// Each ad lands on its own eyebrow, headline and example. "Might mean":
+// reflections are possibilities to explore, not answers.
+const HERO: Record<string, { eyebrow: string; h1: string; example: Example }> = {
+  all: { eyebrow: 'THE JOURNAL FOR SIGNS, DREAMS & SYNCHRONICITIES', h1: 'Get your first personal reflection.', example: EXAMPLES.hawk },
+  numbers: { eyebrow: '11:11 · 222 · 444 · THE NUMBER THAT FOLLOWS YOU', h1: 'Explore what your number might mean for you.', example: EXAMPLES.n222 },
+  animal: { eyebrow: 'A HAWK DOESN’T MEAN THE SAME THING TO EVERYONE', h1: 'Explore what the hawk might mean for you.', example: EXAMPLES.hawk },
+  timing: { eyebrow: 'IT’S NOT JUST WHAT APPEARED. IT’S WHEN.', h1: 'Read the sign alongside what was on your mind.', example: EXAMPLES.cat },
+  dreams: { eyebrow: 'FOR THE DREAM YOU CAN’T SHAKE', h1: 'Explore what your dream might mean for your life.', example: EXAMPLES.dream },
+  // `journaling` (about two thirds of paid visitors in Dec), cranes, logmoments
+  keep: { eyebrow: 'A JOURNAL JUST FOR SIGNS, DREAMS & SYNCHRONICITIES', h1: 'Write down what you notice. Whisp reflects it back.', example: EXAMPLES.hawk },
+};
+
+const REASSURE = 'Free to download · First reflection free · Premium optional';
+
+const FAQ = [
+  { q: 'Is Whisp free?', a: 'Yes. Whisp is free to download and the free version never expires. Your first reflection is free, you get 7 starter credits for more (one per reflection), and you earn more as you keep logging. Your first 5 dream readings are free too. Premium is optional: it starts with a 14-day free trial, then $7.99/month or $47.99/year, and you can cancel anytime in your App Store or Google Play settings.' },
+  { q: 'Do I need an account?', a: 'Yes, a free one, so your journal is saved: sign up with Apple, Google or email. No payment details are needed to start.' },
+  { q: 'Which phones does it work on?', a: 'iPhone and iPad (iOS 15.1 or later) and Android phones.' },
+  { q: 'Will it tell me what my sign means?', a: 'It offers possibilities to explore, read through what you’re going through and the beliefs you choose, not certainties or predictions. When something truly repeats, it shows you the evidence, and when there isn’t a pattern yet, it says so.' },
+  { q: 'Do I have to be spiritual or religious?', a: 'Not at all. You choose which beliefs and traditions, if any, Whisp draws on. Plenty of people use it simply as a journal for what they notice.' },
+  { q: 'What happens to what I write?', a: 'It’s stored in your account and isn’t shared unless you choose to share it. To write a reflection, the relevant parts of your entry are sent to our AI provider (Anthropic); they aren’t used to train AI models, and your data is never sold.' },
 ];
 ---
 
 <MinimalLayout
-  title="Whisp: the journal for signs, dreams & synchronicities"
-  description="Free forever. Log the number, animal or dream that stopped you, and Whisp writes a reflection on what it means for your life, and shows you what keeps coming back. On iOS and Android."
+  title="Whisp: get a personal reflection on your signs & dreams"
+  description="Log the sign or dream on your mind and get a personal reflection on what it might mean for your life. Free to download on iPhone and Android."
   ogUrl="https://getwhisp.app/start"
 >
 <StoryScript page="start" stories={STORIES} defaultStory={DEFAULT_STORY} />
-<div class="cp-page">
-  <header class="cp-topbar cp-topbar--over"><span class="cp-wordmark">✦ whisp</span></header>
+<div class="cp-page st-page">
+  <header class="st-top"><span class="st-wordmark">✦ whisp</span></header>
 
-  <!-- HOOK -->
-  <section class="cp-hero cp-hero--photo" data-sticky-start>
-    <HeroBg name="ridge-birds" position="70% 30%" eager />
-    <div class="cp-wrap">
-      <div class="cp-hero-grid">
-        <div class="cp-hero-text">
-          {STORIES.map((s) => (
+  <!-- FIRST SCREEN: what you get, the download, one real reflection -->
+  <section class="st-hero" data-sticky-start>
+    <div class="cp-wrap st-hero-grid">
+      <div class="st-hero-text">
+        {STORIES.map((s) => (
+          <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+            <p class="st-eyebrow">{HERO[s].eyebrow}</p>
+            <h1 class="st-h1">{HERO[s].h1}</h1>
+          </div>
+        ))}
+        <p class="st-sub">Bring the sign or dream that’s on your mind. Whisp reflects on it through your life, your beliefs and what you’ve logged before.</p>
+        <DownloadCta placement="hero" />
+        <p class="st-reassure">{REASSURE}</p>
+        <div class="st-qr">
+          <img src={`${ART}/qr-start.svg`} width="96" height="96" alt="QR code that opens this page on your phone" loading="lazy" />
+          <p>On your computer? Scan to open Whisp’s download page on your phone.</p>
+        </div>
+      </div>
+
+      <div class="st-hero-example">
+        {STORIES.map((s) => {
+          const ex = HERO[s].example;
+          return (
             <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
-              <p class="cp-eyebrow">{HEADLINES[s].eyebrow}</p>
-              <h1 class="cp-h1">{HEADLINES[s].h1}</h1>
+              <figure class="st-reflection">
+                <p class="st-reflection-label"><span aria-hidden="true">✦</span> Whisp’s reflection for you</p>
+                <p class="st-reflection-what">{ex.what}</p>
+                <blockquote class="st-reflection-quote">{ex.quote}</blockquote>
+                <figcaption class="st-reflection-source">{ex.source}</figcaption>
+              </figure>
             </div>
-          ))}
-          <p class="cp-sub">Log the number, animal or dream that stopped you. In seconds, Whisp writes a reflection on what it means for <em>your</em> life, not a dictionary answer, and shows you what keeps coming back.</p>
-          <p class="cp-download-free">Get your first reflection free</p>
-          <StoreButtons />
-          <p class="cp-price-note">Free forever · Your first reflection in under a minute · Private by default</p>
-        </div>
-        <div class="cp-start-media">
-          <HeroCards cards={HERO_CARDS as any} eager />
-        </div>
+          );
+        })}
       </div>
     </div>
   </section>
 
-  <!-- RECOGNITION -->
-  <Recognition
-    lines={[
-      'The number on the clock. Again.',
-      'A song that answers the thought you were just having.',
-      'A bird that seems to wait for you, in the same place, at the same hour.',
-    ]}
-    turn="Most of it is gone by the end of the day. Whisp keeps it, so what repeats can finally be seen."
-    bg="looking-back"
-    position="center 40%"
-  />
-
-  <DreamChapter
-    id="ch-alone"
-    img={`${ART}/alone-window.webp`}
-    side="left"
-    eyebrow="THE PART NO ONE SEES"
-    heading="You stopped mentioning it to people."
-    body={[
-      'Not because it stopped happening. Because it’s hard to explain why a number on a highway sign made you catch your breath, and harder when someone smiles and changes the subject.',
-      'So you keep it to yourself.',
-    ]}
-    turn="Whisp takes it seriously, without making it bigger than it is."
-  />
-
   <div class="cp-wrap">
-    <WhateverFinds
-      heading="Whatever finds you"
-      lead="Numbers, animals, feathers, songs, dreams, a word that keeps turning up. If it stopped you, it belongs in Whisp."
-      tiles={FINDS}
-    />
-    <SearchCantTell />
-    <Journey heading="What it’s like with Whisp" steps={STEPS} />
-    <Lenses
-      heading="Read it the way you see the world"
-      lead="Every entry gets a reflection, through the beliefs and traditions you choose. Go further with the tools that speak to you."
-      lenses={LENSES}
-    />
-    <HowItWorks />
-    <section class="cp-section cp-free">
-      <h2 class="cp-h2">Free forever. Premium free for 14 days.</h2>
-      <p class="cp-free-lead">Download Whisp and keep what you notice, free, for as long as you like. When you want the full experience, try Premium free for 14 days, then $7.99/month or $47.99/year. Cancel anytime in your App Store or Google Play settings.</p>
-      <PremiumIncludes heading="" founder={false} />
-      <StoreButtons />
+    <!-- WHY IT'S PERSONAL -->
+    <section class="st-section" aria-labelledby="st-how-h">
+      <h2 id="st-how-h" class="st-h2">Why it feels personal</h2>
+      <ol class="st-steps">
+        <li><span class="st-step-n" aria-hidden="true">1</span><div><strong>Log what appeared.</strong> A number, an animal, a dream, a word that keeps turning up. It takes a few seconds.</div></li>
+        <li><span class="st-step-n" aria-hidden="true">2</span><div><strong>Add what was on your mind.</strong> What was happening when it showed up, and the beliefs and traditions you want Whisp to draw on, if any.</div></li>
+        <li><span class="st-step-n" aria-hidden="true">3</span><div><strong>Read your reflection.</strong> Possibilities to explore, written for your life rather than copied from a dictionary, and connected to what you’ve logged before.</div></li>
+      </ol>
+      <div class="st-shots">
+        {STORIES.map((s) => {
+          const ex = HERO[s].example;
+          const other = ex.key === 'dream' ? EXAMPLES.hawk : EXAMPLES.dream;
+          return (
+            <div class:list={['sv', { 'sv--default': s === DEFAULT_STORY }]} data-sv={s}>
+              {[ex, other].map((e) => (
+                <figure class="st-shot">
+                  <img src={`/images/campaign/${e.shot}`} alt={e.alt} width="620" height="1348" loading="lazy" decoding="async" />
+                  <figcaption>{e.source}</figcaption>
+                </figure>
+              ))}
+            </div>
+          );
+        })}
+      </div>
     </section>
-    <TrialFaq />
-    <PrivateByDefault />
+
+    <!-- OVER TIME -->
+    <section class="st-section st-over-time" aria-labelledby="st-time-h">
+      <h2 id="st-time-h" class="st-h2">Over time, see what keeps coming back</h2>
+      <p class="st-lead">Everything stays together: signs, dreams, the places and people you were with. When something truly repeats, Whisp shows you the evidence: how often, how close together, and what it might mean. When there isn’t a pattern yet, it says so.</p>
+      <img class="st-pattern" src={`${ART}/pattern-scene.webp`} width="1400" height="1050" loading="lazy" decoding="async" alt="A Whisp Pattern Story on two phones: “222 and 333 have been showing up close to each other with enough consistency to suggest something worth paying quiet attention to.” Eight times, within three days of each other, with what to notice next." />
+    </section>
+
+    <!-- FREE / PREMIUM -->
+    <section class="st-section" aria-labelledby="st-free-h" data-sticky-stop>
+      <h2 id="st-free-h" class="st-h2">Free to start. Premium if you want more.</h2>
+      <div class="st-plans">
+        <div class="st-plan">
+          <h3>Free</h3>
+          <ul>
+            <li>Your first reflection, free</li>
+            <li>7 starter credits for more reflections, and more as you keep logging</li>
+            <li>Your first 5 dream readings</li>
+            <li>Your journal of signs and dreams, with 90 days of history</li>
+          </ul>
+        </div>
+        <div class="st-plan st-plan--premium">
+          <h3>Premium <span>optional</span></h3>
+          <ul>
+            <li>A reflection on every sign, not rationed</li>
+            <li>Your whole history, and the connections across it</li>
+            <li>Dreams explored in depth</li>
+            <li>14 days free, then $7.99/month or $47.99/year. Cancel anytime in your store settings.</li>
+          </ul>
+        </div>
+      </div>
+      <DownloadCta placement="section" />
+    </section>
+
+    <!-- QUESTIONS -->
+    <section class="st-section" aria-labelledby="st-faq-h">
+      <h2 id="st-faq-h" class="st-h2">Questions</h2>
+      <div class="cp-faq">
+        {FAQ.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <p class="st-privacy-link"><a href="/privacy" class="cp-link">Privacy policy</a></p>
+    </section>
+
+    <!-- CLOSING -->
+    <section class="st-section st-closing" data-sticky-stop>
+      <h2 class="st-h2">Bring the sign that’s on your mind.</h2>
+      <DownloadCta placement="closing" />
+      <p class="st-reassure">{REASSURE}</p>
+    </section>
   </div>
 
-  <!-- ONE LAST INVITATION -->
-  <section class="cp-band cp-closing" data-sticky-stop>
-    <HeroBg name="lake-sunrise" scrim="band" position="center 55%" />
-    <div class="cp-wrap">
-      <h2 class="cp-h2">Start keeping what you notice. See what connects.</h2>
-      <StoreButtons />
-      <p class="cp-price-note">Free forever · iOS and Android · Private by default</p>
-    </div>
-  </section>
-  <div class="cp-wrap">
-    <p class="cp-bottom-link"><a href="https://wealspring.app" class="cp-link" data-analytics="start_wealspring_link">Draw cards too? Try Wealspring, free.</a> · <a href="/noticed" class="cp-link" data-analytics="start_founder_link">Prefer to lock in the founder rate?</a></p>
-  </div>
   <Footer />
-  <StickyCta note="Free forever">
-    <StoreButtons />
+  <StickyCta>
+    <DownloadCta placement="sticky" />
   </StickyCta>
 </div>
 </MinimalLayout>
 
 <style>
-  .cp-download-free { margin: 8px 0 10px; font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-light); }
-  @media (max-width: 899px) { .cp-download-free { text-align: center; } }
-  /* The sub is set in italic, so its emphasised word turns upright to stand out. */
-  .cp-sub em { font-style: normal; }
-  .cp-start-media { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-  .cp-free { text-align: center; }
-  .cp-free-lead { max-width: 560px; margin: 12px auto 28px; color: var(--cream-dim); line-height: 1.7; }
-  .cp-free :global(.cp-includes) { text-align: left; margin-bottom: 28px; }
+  .st-page {
+    background:
+      radial-gradient(ellipse 80% 40% at 50% -6%, rgba(149, 117, 205, 0.16) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 30% at 80% 30%, rgba(240, 192, 64, 0.07) 0%, transparent 70%),
+      linear-gradient(180deg, #0b0a24 0%, var(--navy) 40%, var(--navy-mid) 75%, #070516 100%);
+  }
+  /* Room for the sticky bar, so it never covers the last lines or footer. */
+  @media (max-width: 899px) { .st-page { padding-bottom: 84px; } }
+
+  .st-top { display: flex; justify-content: center; padding: 16px 0 0; }
+  .st-wordmark { font-family: var(--font-heading); font-style: italic; font-size: 22px; letter-spacing: 1px; color: rgba(255, 248, 235, 0.78); }
+
+  .st-hero { padding: 18px 0 40px; }
+  .st-hero-grid { display: grid; gap: 28px; text-align: center; }
+  .st-hero-text { max-width: 560px; margin: 0 auto; }
+  .st-eyebrow { font-size: 10.5px; font-weight: 600; letter-spacing: 2.4px; color: var(--gold-light); margin: 0 0 10px; }
+  .st-h1 {
+    font-family: var(--font-heading); font-weight: 400;
+    font-size: clamp(30px, 8.2vw, 46px); line-height: 1.12;
+    color: var(--cream); margin: 0 0 12px; text-wrap: balance;
+  }
+  .st-sub { font-size: 16px; line-height: 1.55; color: rgba(250, 248, 243, 0.82); margin: 0 auto 18px; max-width: 460px; text-wrap: pretty; }
+  .st-reassure { margin: 10px auto 0; font-size: 13px; line-height: 1.5; color: rgba(250, 248, 243, 0.68); }
+
+  /* Desktop only: QR for opening the page on a phone */
+  .st-qr { display: none; }
+  :global(html[data-device="desktop"]) .st-qr { display: flex; }
+  .st-qr { align-items: center; gap: 14px; margin-top: 22px; text-align: left; font-size: 13px; line-height: 1.5; color: rgba(250, 248, 243, 0.7); }
+  .st-qr img { width: 96px; height: 96px; padding: 6px; background: var(--cream); border-radius: 10px; flex-shrink: 0; }
+  .st-qr p { max-width: 220px; margin: 0; }
+
+  .st-reflection {
+    margin: 0 auto; max-width: 520px; text-align: left;
+    padding: 18px 20px 16px; border-radius: 16px;
+    background: linear-gradient(180deg, rgba(30, 30, 70, 0.72), rgba(16, 18, 44, 0.72));
+    border: 1px solid rgba(240, 192, 64, 0.22);
+  }
+  .st-reflection-label { margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-light); }
+  .st-reflection-what { margin: 4px 0 10px; font-size: 13px; color: rgba(250, 248, 243, 0.62); }
+  .st-reflection-quote { margin: 0; font-family: var(--font-heading); font-size: 19px; line-height: 1.5; color: var(--cream); }
+  .st-reflection-source { margin-top: 10px; font-size: 12px; color: rgba(250, 248, 243, 0.6); }
+
+  .st-section { padding: 44px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+  .st-h2 { font-family: var(--font-heading); font-weight: 400; font-size: clamp(26px, 6.4vw, 36px); line-height: 1.2; text-align: center; margin: 0 0 22px; text-wrap: balance; }
+  .st-lead { max-width: 600px; margin: 0 auto 24px; text-align: center; font-size: 16px; line-height: 1.65; color: rgba(250, 248, 243, 0.8); }
+
+  .st-steps { list-style: none; padding: 0; margin: 0 auto 28px; max-width: 600px; display: grid; gap: 16px; }
+  .st-steps li { display: flex; gap: 14px; font-size: 16px; line-height: 1.6; color: rgba(250, 248, 243, 0.8); }
+  .st-steps strong { color: var(--cream); }
+  .st-step-n { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(240, 192, 64, 0.5); color: var(--gold-light); font-size: 14px; font-weight: 600; }
+
+  /* Variant wrappers are display:contents (StoryScript), so the two shots sit in this row. */
+  .st-shots { display: flex; justify-content: center; }
+  .st-shot { margin: 0 6px; width: min(44vw, 260px); text-align: center; }
+  .st-shot img { width: 100%; height: auto; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); }
+  .st-shot figcaption { margin-top: 8px; font-size: 12px; color: rgba(250, 248, 243, 0.6); }
+
+  .st-pattern { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; border-radius: 16px; }
+
+  .st-plans { display: grid; gap: 14px; max-width: 760px; margin: 0 auto 26px; }
+  .st-plan { padding: 18px 20px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09); }
+  .st-plan--premium { border-color: rgba(240, 192, 64, 0.3); }
+  .st-plan h3 { margin: 0 0 10px; font-family: var(--font-heading); font-size: 22px; font-weight: 500; }
+  .st-plan h3 span { font-family: var(--font-body); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(250, 248, 243, 0.6); margin-left: 6px; }
+  .st-plan ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; line-height: 1.55; color: rgba(250, 248, 243, 0.82); }
+
+  .st-page .cp-faq { max-width: 680px; margin: 0 auto; }
+  .st-page .cp-faq p { color: rgba(250, 248, 243, 0.8); }
+  .st-privacy-link { text-align: center; margin-top: 16px; font-size: 13px; }
+  .st-closing { text-align: center; padding-bottom: 56px; }
+
   @media (min-width: 900px) {
-    .cp-hero-grid:has(.cp-start-media) { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; }
+    .st-top { justify-content: flex-start; max-width: 1080px; margin: 0 auto; padding: 26px 22px 0; }
+    .st-hero { padding: 56px 0 72px; }
+    .st-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; text-align: left; }
+    .st-hero-text { margin: 0; }
+    .st-sub { margin-left: 0; }
+    .st-reassure { margin-left: 0; }
+    .st-plans { grid-template-columns: 1fr 1fr; }
+    .st-reflection-quote { font-size: 21px; }
   }
 </style>

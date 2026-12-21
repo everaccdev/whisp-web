@@ -1,0 +1,128 @@
+---
+// "Download Whisp free" for /start (paid Meta traffic). One explicit action:
+// on an iPhone/iPad the App Store button leads and Google Play shrinks to a
+// quiet "Also on Google Play" link; on Android the reverse; on desktop (and
+// with no JS) both show side by side.
+//
+// The data-analytics names are the SAME as StoreButtons and the homepage
+// hero (hero_app_store_click / hero_google_play_click): PostHog's Meta
+// conversions destination is mapped to those names, so they must not
+// change. data-analytics-placement is sent along as a property (see
+// Analytics.astro), so hero / sticky / closing clicks can be told apart.
+//
+// A click is a store visit, not an install.
+import { APP_STORE_URL } from '../../lib/campaign';
+
+interface Props {
+  placement: 'hero' | 'sticky' | 'section' | 'closing';
+}
+const { placement } = Astro.props;
+
+// Play Console attributes store-listing visits and installs by these utm
+// params (Acquisition reports → URL tracking); the script below fills in
+// utm_source / utm_campaign / utm_content from the visit.
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.eyeswidewellness.whisp&pcampaignid=web_start&utm_medium=landing';
+---
+
+<div class:list={['dl', `dl--${placement}`]}>
+  <a href={APP_STORE_URL} class="dl-btn dl-btn--ios" data-analytics="hero_app_store_click" data-analytics-placement={placement}>
+    <svg viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+    <span class="dl-label"><span class="dl-main">Download Whisp free</span><span class="dl-store">on the App Store</span></span>
+    <span class="dl-alt">Also on the App Store</span>
+  </a>
+  <a href={PLAY_URL} class="dl-btn dl-btn--android" data-analytics="hero_google_play_click" data-analytics-placement={placement} data-play-link>
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3.5v17a1 1 0 0 0 1.5.87l14-8.5a1 1 0 0 0 0-1.74l-14-8.5A1 1 0 0 0 3 3.5z"/></svg>
+    <span class="dl-label"><span class="dl-main">Download Whisp free</span><span class="dl-store">on Google Play</span></span>
+    <span class="dl-alt">Also on Google Play</span>
+  </a>
+</div>
+
+<script>
+  import { APP_STORE_PROVIDER_TOKEN } from '../../lib/campaign';
+  // Store-side attribution, so installs can be counted per ad in the
+  // stores' own reports (Meta can't see installs). Built from this visit's
+  // utm params (or the first-touch ones Analytics.astro saved), falling
+  // back to the page's story. Runs once per page (Astro dedupes modules).
+  const params = new URLSearchParams(window.location.search);
+  let saved: Record<string, string> = {};
+  try { saved = JSON.parse(localStorage.getItem('whisp_utm') || '{}'); } catch (e) {}
+  const pick = (k: string) => (params.get(k) || saved[k] || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
+  const source = pick('utm_source') || 'getwhisp';
+  const campaign = pick('utm_campaign') || 'start';
+  const content = pick('utm_content') || document.documentElement.dataset.story || 'none';
+
+  // Google Play: utm_* on the URL feed Play Console's acquisition reports;
+  // `referrer` is the same, for the Install Referrer API.
+  document.querySelectorAll<HTMLAnchorElement>('[data-play-link]').forEach((a) => {
+    const u = new URL(a.href);
+    u.searchParams.set('utm_source', source);
+    u.searchParams.set('utm_campaign', campaign);
+    u.searchParams.set('utm_content', content);
+    u.searchParams.set('referrer', `utm_source=${source}&utm_medium=landing&utm_campaign=${campaign}&utm_content=${content}`);
+    a.href = u.toString();
+  });
+
+  // App Store: campaign links (App Store Connect → App Analytics →
+  // Campaigns) need the account's provider token; until it's set in
+  // campaign.ts the link stays plain. ct is capped at 40 characters.
+  if (APP_STORE_PROVIDER_TOKEN) {
+    document.querySelectorAll<HTMLAnchorElement>('.dl-btn--ios').forEach((a) => {
+      const u = new URL(a.href);
+      u.searchParams.set('pt', APP_STORE_PROVIDER_TOKEN);
+      u.searchParams.set('ct', `${source}_${content}`.slice(0, 40));
+      u.searchParams.set('mt', '8');
+      a.href = u.toString();
+    });
+  }
+</script>
+
+<style>
+  .dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .dl-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+    min-width: 240px; min-height: 56px; padding: 10px 22px;
+    border-radius: 14px;
+    background: var(--cp-gold, #F0C040); color: #120c26;
+    font-family: var(--font-body); text-decoration: none;
+    box-shadow: 0 8px 28px rgba(240, 192, 64, 0.18);
+    transition: transform 0.15s, background 0.15s;
+  }
+  .dl-btn:hover { background: #f6cf5c; transform: translateY(-1px); }
+  .dl-btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+  .dl-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .dl-label { display: flex; flex-direction: column; text-align: left; line-height: 1.15; }
+  .dl-main { font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
+  .dl-store { font-size: 12px; font-weight: 500; opacity: 0.78; }
+  .dl-alt { display: none; }
+
+  /* Phones: the matching store is the one big button; the other is a quiet link. */
+  :global(html[data-device="ios"]) .dl,
+  :global(html[data-device="android"]) .dl { flex-direction: column; align-items: center; gap: 4px; }
+  :global(html[data-device="android"]) .dl-btn--android { order: -1; }
+  :global(html[data-device="ios"]) .dl-btn--ios,
+  :global(html[data-device="android"]) .dl-btn--android { width: 100%; max-width: 340px; }
+  :global(html[data-device="ios"]) .dl-btn--android,
+  :global(html[data-device="android"]) .dl-btn--ios {
+    min-width: 0; min-height: 44px; padding: 8px 12px;
+    background: none; box-shadow: none; color: rgba(250, 248, 243, 0.7);
+  }
+  :global(html[data-device="ios"]) .dl-btn--android:hover,
+  :global(html[data-device="android"]) .dl-btn--ios:hover { background: none; color: var(--cream); transform: none; }
+  :global(html[data-device="ios"]) .dl-btn--android > :not(.dl-alt),
+  :global(html[data-device="android"]) .dl-btn--ios > :not(.dl-alt) { display: none; }
+  :global(html[data-device="ios"]) .dl-btn--android .dl-alt,
+  :global(html[data-device="android"]) .dl-btn--ios .dl-alt { display: inline; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Sticky bar: one compact button, the visitor's own store only. */
+  .dl--sticky { flex: 1; }
+  .dl--sticky .dl-btn { min-width: 0; min-height: 48px; padding: 8px 16px; width: 100% !important; max-width: none !important; }
+  .dl--sticky .dl-main { font-size: 15px; }
+  .dl--sticky .dl-store { font-size: 11px; }
+  :global(html[data-device="ios"]) .dl--sticky .dl-btn--android,
+  :global(html[data-device="android"]) .dl--sticky .dl-btn--ios { display: none; }
+
+  @media (min-width: 900px) {
+    .dl--hero { justify-content: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .dl-btn { transition: none; } }
+</style>
