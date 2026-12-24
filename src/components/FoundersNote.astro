@@ -1,6 +1,6 @@
 ---
-// The founders rate, on pages that lead with the free download (homepage,
-// /start, the best-apps guide). Prices come from Stripe at build time
+// The founders rate, on pages that lead with the free download (/start and the
+// best-apps guide; the homepage has HolidayFounders). Prices come from Stripe at build time
 // (lib/stripePrices); if Stripe can't be read, nothing shows rather than a
 // guess. Compared only with the monthly price the app charges today
 // (PREMIUM_FULL_PRICE.monthly), never with a future one.
@@ -10,7 +10,7 @@
 import { founderPrices, fullPrice, PREMIUM_FULL_PRICE } from '../lib/stripePrices';
 import { FOUNDER_CAP } from '../lib/founderCount';
 
-interface Props { placement: 'home' | 'start' | 'guide' }
+interface Props { placement: 'start' | 'guide' }
 const { placement } = Astro.props;
 const prices = await founderPrices();
 const isHalf = !!prices && Math.round((prices.monthly.cents / PREMIUM_FULL_PRICE.monthly) * 100) === 50;

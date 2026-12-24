@@ -1,0 +1,116 @@
+---
+// Homepage founders block, dressed for the holidays (Dec 2026). Shows
+// through January 2, 2027 (Mountain Time), then disappears by itself: the
+// build leaves it out after that, and the inline script removes it from an
+// already-deployed page before it paints.
+//
+// The founders rate itself does NOT end on January 2, so nothing here says
+// or hints that it does. Prices come from Stripe at build time; without them
+// nothing shows. To bring it back next year, change SHOW_UNTIL and the copy.
+import { founderPrices, fullPrice, PREMIUM_FULL_PRICE } from '../lib/stripePrices';
+import { FOUNDER_CAP } from '../lib/founderCount';
+
+const SHOW_UNTIL = '2027-01-03T00:00:00-07:00';
+const until = Date.parse(SHOW_UNTIL);
+const prices = Date.now() < until ? await founderPrices() : null;
+const isHalf = !!prices && Math.round((prices.monthly.cents / PREMIUM_FULL_PRICE.monthly) * 100) === 50;
+const regular = fullPrice(prices).monthly;
+
+// A string of lights: bulbs hang along three swags of a 1000-wide wire.
+const W = 1000, SWAGS = 3, SAG = 26, TOP = 6, PER = 6;
+const step = W / SWAGS;
+const wire = `M0 ${TOP}` + Array.from({ length: SWAGS }, (_, i) => ` Q${step * (i + 0.5)} ${TOP + SAG * 2} ${step * (i + 1)} ${TOP}`).join('');
+const COLORS = ['#f3c969', '#ffe9b8', '#e2866b', '#ffe9b8'];
+const bulbs = Array.from({ length: SWAGS * PER }, (_, n) => {
+  const t = ((n % PER) + 0.5) / PER;
+  return { x: step * (Math.floor(n / PER) + t), y: TOP + 4 * SAG * t * (1 - t), c: COLORS[n % COLORS.length], d: (n * 0.7) % 4 };
+});
+// One pine sprig, mirrored for the other corner.
+const needles = Array.from({ length: 13 }, (_, i) => {
+  const x = 8 + i * 11, y = 92 - i * 5.4, l = 27 - i * 1.3;
+  return `M${x} ${y}l${l * 0.5} ${-l}M${x} ${y}l${l} ${l * 0.28}`;
+}).join('');
+---
+
+{prices && (
+  <section class="hf" id="holiday-founders" data-until={until} aria-labelledby="hf-h">
+    <div class="container">
+      <div class="hf-card">
+        <svg class="hf-lights" viewBox="0 0 1000 60" aria-hidden="true">
+          <path d={wire} fill="none" stroke="#5d7a68" stroke-width="1.6" />
+          {bulbs.map((b) => (
+            <g class="hf-bulb" style={`animation-delay:-${b.d}s`}>
+              <circle cx={b.x} cy={b.y + 10} r="13" fill={b.c} opacity="0.16" />
+              <rect x={b.x - 2} y={b.y - 1} width="4" height="5" rx="1" fill="#5d7a68" />
+              <ellipse cx={b.x} cy={b.y + 10} rx="4.4" ry="6.6" fill={b.c} />
+            </g>
+          ))}
+        </svg>
+        {['left', 'right'].map((side) => (
+          <svg class={`hf-pine hf-pine--${side}`} viewBox="0 0 170 120" aria-hidden="true">
+            <path d="M4 94L150 22" stroke="#6d5a3c" stroke-width="2.4" stroke-linecap="round" />
+            <path d={needles} stroke="#4f8a69" stroke-width="2" stroke-linecap="round" fill="none" />
+            <circle cx="34" cy="88" r="5.5" fill="#c9584a" /><circle cx="46" cy="94" r="5.5" fill="#b04a3f" /><circle cx="42" cy="82" r="4.5" fill="#d86a58" />
+          </svg>
+        ))}
+
+        <p class="hf-eyebrow">Our holiday offer</p>
+        <h2 class="hf-title" id="hf-h">Start the new year <em>noticing.</em></h2>
+        <p class="hf-price"><strong>{prices.monthly.amount}</strong> a month{isHalf ? `, half the regular ${regular}` : ''}</p>
+        <p class="hf-terms">Or {prices.annual.amount} a year. Become one of our first {FOUNDER_CAP} members and get all of Whisp Premium at the founders rate, yours for as long as you stay subscribed.</p>
+        <a href="/founders" class="hf-btn" data-analytics="founders_note_link" data-analytics-placement="home_holiday">Get the founders rate</a>
+      </div>
+    </div>
+  </section>
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('holiday-founders');
+      if (!el) return;
+      if (Date.now() >= Number(el.dataset.until)) { el.remove(); return; }
+      fetch('/api/founder-count').then(function (r) { return r.json(); })
+        .then(function (d) { if (d.available && d.capReached) el.remove(); })
+        .catch(function () {});
+    })();
+  </script>
+)}
+
+<style>
+  .hf { padding: 44px 0; }
+  .hf-card {
+    position: relative; overflow: hidden; max-width: 960px; margin: 0 auto;
+    padding: 92px 32px 52px; text-align: center; border-radius: 16px;
+    border: 1px solid rgba(232, 201, 122, 0.4);
+    background:
+      radial-gradient(ellipse 75% 60% at 50% 0%, rgba(243, 201, 105, 0.16), transparent 70%),
+      linear-gradient(180deg, #14352c 0%, #0e2527 55%, #0b1a24 100%);
+  }
+  .hf-lights { position: absolute; top: 0; left: 0; width: 100%; height: auto; }
+  .hf-bulb { animation: hf-glow 4s ease-in-out infinite; }
+  @keyframes hf-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+  .hf-pine { position: absolute; bottom: -8px; width: 190px; height: auto; }
+  .hf-pine--left { left: -10px; }
+  .hf-pine--right { right: -10px; transform: scaleX(-1); }
+
+  .hf-card > p, .hf-card > h2, .hf-btn { position: relative; }
+  .hf-eyebrow { font-family: var(--font-body); font-size: 1rem; font-weight: 500; color: var(--gold-light); }
+  .hf-title { margin: 6px 0 14px; font-size: clamp(2.2rem, 5.5vw, 3.3rem); font-weight: 300; color: var(--cream); text-wrap: balance; }
+  .hf-title em { color: var(--gold-light); }
+  .hf-price { font-family: var(--font-heading); font-size: 1.5rem; line-height: 1.3; font-weight: 400; color: var(--cream); }
+  .hf-price strong { font-size: 2.1rem; font-weight: 500; color: var(--gold-light); }
+  .hf-terms { max-width: 540px; text-wrap: balance; margin: 10px auto 26px; font-size: 1rem; line-height: 1.65; font-weight: 400; color: #dfe3da; }
+  .hf-btn {
+    display: inline-block; padding: 15px 30px; border-radius: 6px;
+    background: var(--gold-light); color: #10231f; font-size: 1rem; font-weight: 600; transition: background 0.2s;
+  }
+  .hf-btn:hover { background: #f6dc9c; }
+  .hf-btn:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+
+  @media (max-width: 700px) {
+    .hf { padding: 32px 0; }
+    .hf-card { padding: 62px 22px 104px; }
+    .hf-lights { width: 190%; left: -45%; }
+    .hf-pine { width: 130px; }
+    .hf-btn { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hf-bulb { animation: none; } }
+</style>
