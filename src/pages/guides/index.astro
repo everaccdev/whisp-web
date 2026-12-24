@@ -1,0 +1,38 @@
+---
+export const prerender = true;
+import Base from '../../layouts/Base.astro';
+
+const guides = [
+  { href: '/guides/synchronicity-apps/', title: 'The best apps for tracking synchronicities', text: 'Seven apps and a plain notebook, compared by what each one is good for.' },
+  { href: '/guides/how-to-track-synchronicities/', title: 'How to track synchronicities', text: 'What to write down, when to look back, and how to tell a pattern from a good memory.' },
+  { href: '/guides/dream-journal-patterns/', title: 'How to keep a dream journal that finds patterns', text: 'A morning routine that takes two minutes, and a monthly one that makes it worth it.' },
+];
+---
+
+<Base
+  title="Guides to signs, dreams and synchronicities | Whisp"
+  description="Plain, practical guides to noticing signs, keeping a dream journal and tracking synchronicities, with or without an app."
+  canonical="https://getwhisp.app/guides/"
+>
+  <div class="guides">
+    <h1>Guides</h1>
+    <p class="lead">For keeping track of what you notice, with or without an app.</p>
+    <ul>
+      {guides.map((g) => (
+        <li><a href={g.href}><h2>{g.title}</h2><p>{g.text}</p></a></li>
+      ))}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .guides { max-width: 760px; margin: 0 auto; padding: 150px 24px 40px; }
+  h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 300; }
+  .lead { color: #dedad0; font-weight: 400; font-size: 1.1rem; margin: 10px 0 36px; }
+  ul { list-style: none; }
+  li { border-top: 1px solid var(--navy-border); }
+  li a { display: block; padding: 28px 0; }
+  li h2 { font-size: 1.75rem; color: var(--gold-light); margin-bottom: 6px; }
+  li a:hover h2 { color: var(--cream); }
+  li p { color: #dedad0; font-weight: 400; }
+</style>

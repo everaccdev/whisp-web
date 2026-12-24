@@ -1,0 +1,20 @@
+---
+// Store buttons for the /guides pages. Same data-analytics names as the
+// homepage hero (the Meta destination is mapped to them). `slug` goes into
+// the App Store campaign (ct=) and Play referrer, so App Store Connect and
+// Play Console count installs per guide.
+import { APP_STORE_URL, APP_STORE_PROVIDER_TOKEN, GOOGLE_PLAY_URL } from '../lib/campaign';
+interface Props { slug: string; placement?: string }
+const { slug, placement = 'guide' } = Astro.props;
+const tag = `guide_${slug.replace(/-/g, '_')}`.slice(0, 40);
+const ios = `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=${tag}&mt=8`;
+const android = `${GOOGLE_PLAY_URL}&referrer=${encodeURIComponent(`utm_source=guide&utm_medium=web&utm_campaign=${tag}`)}`;
+---
+<div class="guide-stores">
+  <a class="btn btn-primary" href={ios} data-analytics="hero_app_store_click" data-analytics-placement={placement}>App Store</a>
+  <a class="btn btn-primary" href={android} data-analytics="hero_google_play_click" data-analytics-placement={placement}>Google Play</a>
+</div>
+<style>
+  .guide-stores { display: flex; flex-wrap: wrap; gap: 14px; }
+  .guide-stores .btn { color: var(--navy) !important; text-decoration: none !important; }
+</style>

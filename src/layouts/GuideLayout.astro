@@ -1,0 +1,94 @@
+---
+// Layout for the /guides articles: plain, readable, honest pages meant to be
+// found through search and AI assistants. Every guide says who wrote it.
+import Base from './Base.astro';
+import GuideStores from '../components/GuideStores.astro';
+
+interface Props {
+  title: string;        // <title>
+  heading: string;      // h1
+  description: string;
+  slug: string;         // path under /guides/
+  published: string;    // YYYY-MM-DD
+  updated?: string;
+  ctaHeading?: string;
+  ctaText?: string;
+}
+const {
+  title, heading, description, slug, published, updated = published,
+  ctaHeading = 'If you’d like to try Whisp',
+  ctaText = 'It’s free to download, the free version never expires, and your first reflection is free. You’ll need a free account so your journal is saved.',
+} = Astro.props;
+
+const url = `https://getwhisp.app/guides/${slug}/`;
+const pretty = new Date(`${updated}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: heading,
+  description,
+  datePublished: published,
+  dateModified: updated,
+  mainEntityOfPage: url,
+  author: { '@type': 'Organization', name: 'Eyes Wide Wellness', url: 'https://getwhisp.app/about' },
+  publisher: { '@type': 'Organization', name: 'Eyes Wide Wellness' },
+});
+---
+
+<Base title={title} description={description} canonical={url}>
+  <script type="application/ld+json" is:inline set:html={jsonLd} />
+  <article class="guide">
+    <header class="guide-head">
+      <a href="/guides/" class="section-label">Guides</a>
+      <h1>{heading}</h1>
+      <p class="guide-meta">By Eyes Wide Wellness, the makers of Whisp. Updated {pretty}.</p>
+    </header>
+
+    <div class="guide-body">
+      <slot />
+    </div>
+
+    <aside class="guide-cta">
+      <h2>{ctaHeading}</h2>
+      <p>{ctaText}</p>
+      <GuideStores slug={slug} />
+    </aside>
+  </article>
+</Base>
+
+<style>
+  .guide { max-width: 760px; margin: 0 auto; padding: 150px 24px 40px; }
+  .guide-head { padding-bottom: 36px; border-bottom: 1px solid var(--navy-border); }
+  .guide-head h1 {
+    font-size: clamp(2.2rem, 5.5vw, 3.4rem); font-weight: 300; color: var(--cream);
+    margin: 18px 0 16px; text-wrap: balance;
+  }
+  .guide-meta { font-size: 0.9rem; color: var(--cream-dim); }
+
+  .guide-body { padding-top: 36px; }
+  .guide-body :global(p), .guide-body :global(li) { font-size: 1.0625rem; line-height: 1.8; font-weight: 400; color: #dedad0; }
+  .guide-body :global(p) { margin-bottom: 20px; }
+  .guide-body :global(strong) { font-weight: 600; color: var(--cream); }
+  .guide-body :global(h2) { font-size: clamp(1.7rem, 4vw, 2.2rem); color: var(--cream); margin: 52px 0 18px; text-wrap: balance; }
+  .guide-body :global(h3) { font-size: 1.45rem; font-weight: 500; color: var(--gold-light); margin: 34px 0 10px; }
+  .guide-body :global(ul), .guide-body :global(ol) { padding-left: 24px; margin-bottom: 24px; }
+  .guide-body :global(li) { margin-bottom: 10px; }
+  .guide-body :global(li::marker) { color: var(--gold); }
+  .guide-body :global(a) { color: var(--gold-light); text-decoration: underline; text-decoration-color: rgba(201,168,76,0.45); text-underline-offset: 3px; }
+  .guide-body :global(.note) {
+    border: 1px solid var(--navy-border); background: rgba(15,24,48,0.6);
+    border-radius: 8px; padding: 20px 24px; margin-bottom: 28px;
+  }
+  .guide-body :global(.note p:last-child), .guide-body :global(.note ul:last-child) { margin-bottom: 0; }
+  .guide-body :global(.table-scroll) { overflow-x: auto; margin-bottom: 28px; }
+  .guide-body :global(table) { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 0.95rem; }
+  .guide-body :global(th), .guide-body :global(td) { text-align: left; vertical-align: top; padding: 14px 14px 14px 0; border-bottom: 1px solid var(--navy-border); line-height: 1.55; font-weight: 400; color: #dedad0; }
+  .guide-body :global(thead th) { font-weight: 600; color: var(--gold-light); }
+  .guide-body :global(tbody th) { font-weight: 600; color: var(--cream); }
+
+  .guide-cta { margin-top: 64px; padding: 36px 28px; border: 1px solid var(--navy-border); border-radius: 10px; background: rgba(15,24,48,0.6); text-align: center; }
+  .guide-cta h2 { font-size: 1.9rem; color: var(--cream); margin-bottom: 10px; }
+  .guide-cta p { color: #dedad0; font-weight: 400; max-width: 520px; margin: 0 auto 24px; }
+  .guide-cta :global(.guide-stores) { justify-content: center; }
+</style>

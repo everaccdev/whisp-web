@@ -1,0 +1,61 @@
+---
+// The founders rate, on pages that lead with the free download (homepage,
+// /start, the best-apps guide). Prices come from Stripe at build time
+// (lib/stripePrices); if Stripe can't be read, nothing shows rather than a
+// guess. Compared only with the monthly price the app charges today
+// (PREMIUM_FULL_PRICE.monthly), never with a future one.
+//
+// These pages are prerendered, so the script checks the live count and
+// removes the note once all 500 places are taken.
+import { founderPrices, fullPrice, PREMIUM_FULL_PRICE } from '../lib/stripePrices';
+import { FOUNDER_CAP } from '../lib/founderCount';
+
+interface Props { placement: 'home' | 'start' | 'guide' }
+const { placement } = Astro.props;
+const prices = await founderPrices();
+const isHalf = !!prices && Math.round((prices.monthly.cents / PREMIUM_FULL_PRICE.monthly) * 100) === 50;
+const regular = fullPrice(prices).monthly;
+---
+
+{prices && (
+  <aside class:list={['fn', `fn--${placement}`]} data-founders-note aria-label="Founders rate">
+    <div class="fn-text">
+      <p class="fn-price"><strong>{prices.monthly.amount}</strong> a month for founders{isHalf ? `, half the regular ${regular}` : ''}</p>
+      <p class="fn-terms">Or {prices.annual.amount} a year. The first {FOUNDER_CAP} members get all of Whisp Premium at this rate, and keep it for as long as they stay subscribed.</p>
+    </div>
+    <a href="/founders" class="fn-link" data-analytics="founders_note_link" data-analytics-placement={placement}>Get the founders rate</a>
+  </aside>
+)}
+
+<script>
+  const notes = document.querySelectorAll<HTMLElement>('[data-founders-note]');
+  if (notes.length) {
+    fetch('/api/founder-count')
+      .then((r) => r.json())
+      .then((d) => { if (d.available && d.capReached) notes.forEach((n) => n.remove()); })
+      .catch(() => {});
+  }
+</script>
+
+<style>
+  .fn {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap;
+    max-width: 860px; margin: 0 auto; padding: 24px 28px;
+    border: 1px solid rgba(201, 168, 76, 0.45); border-radius: 12px;
+    background: rgba(201, 168, 76, 0.07);
+  }
+  .fn-text { flex: 1 1 320px; }
+  .fn p { margin: 0 !important; }
+  .fn-price { font-family: var(--font-heading); font-size: 1.55rem !important; line-height: 1.3 !important; color: var(--cream) !important; }
+  .fn-price strong { font-weight: 500 !important; font-size: 1.9rem; color: var(--gold-light) !important; }
+  .fn p.fn-terms { margin-top: 8px !important; font-family: var(--font-body); font-size: 0.95rem !important; line-height: 1.6 !important; font-weight: 400; color: #dedad0 !important; }
+  .fn-link {
+    flex: none; padding: 13px 22px; border: 1px solid var(--gold); border-radius: 6px;
+    font-family: var(--font-body); font-size: 0.95rem; font-weight: 500;
+    color: var(--gold-light) !important; text-decoration: none !important; transition: background 0.2s, color 0.2s;
+  }
+  .fn-link:hover { background: var(--gold); color: var(--navy) !important; }
+  .fn--start { margin: 26px auto 0; max-width: 760px; }
+  .fn--guide { margin: 32px 0 0; }
+  @media (max-width: 600px) { .fn { padding: 22px 20px; } .fn-link { width: 100%; text-align: center; } }
+</style>

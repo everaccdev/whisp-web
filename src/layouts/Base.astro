@@ -8,6 +8,8 @@ interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
+  // Full URL. Set on pages meant to be found on their own (the /guides).
+  canonical?: string;
 }
 
 const {
@@ -22,6 +24,7 @@ const {
   // nebula composition — was the bare app icon, which is weak for social
   // shares of the homepage itself.
   ogImage = 'https://getwhisp.app/demo-pattern.jpg',
+  canonical,
 } = Astro.props;
 ---
 
@@ -34,7 +37,8 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:url" content="https://getwhisp.app" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:url" content={canonical ?? 'https://getwhisp.app'} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0a1020" />

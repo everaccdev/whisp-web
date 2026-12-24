@@ -1,0 +1,167 @@
+---
+// Competitor facts come from each app's own store listing or website, read
+// December 2026. Re-check them (and the date) before changing `updated`.
+export const prerender = true;
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import GuideStores from '../../components/GuideStores.astro';
+import FoundersNote from '../../components/FoundersNote.astro';
+
+// Whisp's column: src/lib/bundleFeatures.ts and /updates. The others: only
+// what their own page says. '—' = we didn't find it there.
+const APPS = ['Whisp', 'Numina', 'The Daily Divine', 'Signkeeper', 'Synchronicities', 'Synchronicity', 'TimeTwin'];
+const ROWS: [string, ...string[]][] = [
+  ['Repeating numbers', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes'],
+  ['Looks for patterns across entries', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Charts'],
+  ['Dreams', 'Yes', '—', 'Yes', 'Yes', 'As a moment', 'As a tag', '—'],
+  ['Dream interpretation', 'Yes', '—', 'Yes', '—', '—', '—', '—'],
+  ['Big life events as their own entry', 'Yes', '—', '—', '—', '—', '—', '—'],
+  ['A personal reflection on what you logged', 'Yes', 'Yes', 'Yes', 'Paid', '—', '—', '—'],
+  ['Reads through beliefs you choose', 'Yes', '—', 'Yes', '—', '—', '—', '—'],
+  ['Symbol folklore from different traditions', 'Yes', '—', '—', '—', '—', '—', '—'],
+  ['Regular written look-back', 'Daily to yearly', 'Pro', '—', '—', '—', '—', '—'],
+  ['Map of where signs happen', 'Yes', 'Yes', '—', '—', '—', '—', '—'],
+  ['Intentions', 'Yes', '—', '—', 'Yes', '—', '—', '—'],
+  ['Vision boards', 'Yes', '—', '—', '—', '—', '—', '—'],
+  ['Affirmations', 'Yes', '—', 'Mantras', '—', '—', '—', '—'],
+  ['Tarot', 'Yes', '—', 'Oracle cards', '—', '—', '—', '—'],
+  ['Entries stay only on your phone', 'No', 'Not stated', 'No', 'Yes', 'Yes', 'Yes', 'No'],
+  ['Every feature is free', 'No', 'No', 'No', 'No', 'Yes', 'Yes', 'Yes'],
+];
+---
+
+<GuideLayout
+  title="Best Apps for Tracking Synchronicities (2026) | Whisp"
+  heading="The best apps for tracking synchronicities, depending on what you want"
+  description="Seven synchronicity and sign-tracking apps compared by price, platform and privacy, plus when a notebook is enough. Written by the makers of one of them."
+  slug="synchronicity-apps"
+  published="2026-12-24"
+  ctaHeading="See what your signs look like together"
+  ctaText="Start with the one that’s on your mind. Whisp is free to download, the free version never expires, and your first reflection is free. You’ll need a free account so your journal is saved."
+>
+  <div class="note">
+    <p><strong>We make one of these apps.</strong> Whisp is ours, so weigh what we say about it accordingly. For the others, we used what each one says on its own store page or website in December 2026. We haven’t lived with each of them for months, and prices change, so check the listing before you pay.</p>
+  </div>
+
+  <h2>The short answer</h2>
+  <p><strong>Our pick is Whisp, if you want one place for everything you notice and help seeing how it connects.</strong> Going by what each app lists, it covers the most ground of the seven: signs, dreams, thoughts, journal entries and life events, all read together. If you want something smaller, one of these may suit you better:</p>
+  <ul>
+    <li><strong>Everything free and kept on your iPhone:</strong> Synchronicity or Synchronicities</li>
+    <li><strong>Everything kept on your Android phone:</strong> Signkeeper</li>
+    <li><strong>Mostly 11:11, and you want it to be fun:</strong> TimeTwin</li>
+    <li><strong>Numbers and signs, with a one-time price:</strong> Numina</li>
+    <li><strong>A card and a message for each moment:</strong> The Daily Divine</li>
+    <li><strong>Not sure you’ll keep it up:</strong> a notebook, for two weeks</li>
+  </ul>
+
+  <h2>Why we’d choose Whisp</h2>
+  <p>Say you see a hawk on Tuesday. On Friday you dream about flying over your childhood home. In between, you wrote three lines about whether to leave your job. In a notebook, those are three separate pages. Whisp is built to read them side by side.</p>
+
+  <div class="shots">
+    <img src="/store-1-notice.jpg" alt="Whisp’s home screen, showing signs logged this week and the latest Weave" width="620" height="1341" loading="lazy" />
+    <img src="/store-2-dreams.jpg" alt="Logging a dream in Whisp, and the dream’s page with its art and reading" width="620" height="1341" loading="lazy" />
+    <img src="/store-3-weave.jpg" alt="A weekly Weave in Whisp, a written reflection on the week’s signs" width="620" height="1341" loading="lazy" />
+  </div>
+
+  <h3>It holds the whole picture</h3>
+  <p>Signs, symbols, repeating numbers, dreams, coincidences, passing thoughts, journal entries and the big events of your year all live in one journal. You can speak instead of type, and bring in signs you remember from years ago.</p>
+
+  <h3>It reads them together</h3>
+  <ul>
+    <li><strong>Reflections</strong> look at one moment in light of what you were going through.</li>
+    <li><strong>Pattern Stories</strong> appear when something truly repeats, and link back to the entries behind them.</li>
+    <li><strong>Weaves</strong> draw your signs, dreams and entries into one written picture, by the day, week, month and year.</li>
+    <li><strong>Correlations and recurring themes</strong> show what tends to turn up together, with the evidence.</li>
+    <li><strong>Places</strong> maps where your signs find you.</li>
+  </ul>
+  <p>When there isn’t a pattern yet, Whisp tells you so.</p>
+
+  <h3>It speaks your language</h3>
+  <p>You choose the beliefs it reads through: a faith, astrology, Jungian psychology, several at once, or none. Symbol Folklore shows how different traditions have understood the same symbol, side by side. Tarot, runes, I Ching and other tools are there if you use them, and card draws from our sister app, Wealspring, can be saved into your journal.</p>
+
+  <h3>It helps you do something with it</h3>
+  <p>Noticing is only half of it. You can set intentions, build a Vision Board, write your own affirmations, and keep the lines that moved you. Before bed, you can set a question for your dreams and find it waiting in the morning.</p>
+
+  <h3>What’s free, and what isn’t</h3>
+  <p>The free version never expires. It includes unlimited sign and dream logging, the symbol library, basic pattern tracking, your first reflection and your first five dream readings, with credits for more reflections as you keep logging. It shows 90 days of history. Premium adds unlimited reflections, weekly pattern summaries and your full history, after a 14-day free trial.</p>
+
+  <GuideStores slug="synchronicity-apps" placement="guide_top" />
+  <FoundersNote placement="guide" />
+
+  <h2>Feature by feature</h2>
+  <p>A dash means we didn’t find the feature on that app’s store page or website. It may still exist, so check if it matters to you. Whisp’s column covers free and Premium together, as described above.</p>
+  <div class="table-scroll table-wide" tabindex="0" role="region" aria-label="Feature comparison">
+    <table class="features">
+      <thead><tr><th scope="col">Feature</th>{APPS.map((a) => <th scope="col">{a}</th>)}</tr></thead>
+      <tbody>
+        {ROWS.map(([name, ...cells]) => (
+          <tr><th scope="row">{name}</th>{cells.map((c, i) => <td class:list={{ ours: i === 0, none: c === '—' }}>{c}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Price and platforms</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Price and platform comparison">
+    <table>
+      <thead><tr><th scope="col">App</th><th scope="col">Works on</th><th scope="col">Cost</th><th scope="col">Main limit</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Whisp</th><td>iPhone, iPad, Android</td><td>Free. Premium $7.99 a month or $47.99 a year</td><td>Free version shows 90 days of history</td></tr>
+        <tr><th scope="row">Synchronicity (NerdVista)</th><td>iPhone</td><td>Free, with an optional tip</td><td>No cloud copy</td></tr>
+        <tr><th scope="row">Synchronicities (Caley Kevlin)</th><td>iPhone, iPad</td><td>Free</td><td>No cloud copy</td></tr>
+        <tr><th scope="row">Signkeeper</th><td>Android</td><td>Free. Readings are paid</td><td>You make your own backups</td></tr>
+        <tr><th scope="row">TimeTwin</th><td>iPhone, Android, web</td><td>Free</td><td>Built around repeating times</td></tr>
+        <tr><th scope="row">Numina</th><td>iPhone, iPad</td><td>Free. Pro $9.99 a month, $39.99 a year or $69.99 once</td><td>Full history needs Pro</td></tr>
+        <tr><th scope="row">The Daily Divine</th><td>iPhone</td><td>Free. Premium $7.99 a month</td><td>Personalized insights need Premium</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>When Whisp isn’t the right choice</h2>
+  <p>Choose something else if you want your entries to stay only on your phone. Whisp keeps your journal in a private account, and sends the relevant parts of an entry to an AI provider to write a reflection. They aren’t used to train AI models, and your data is never sold. If you only want to count 11:11s, Whisp is also more than you need.</p>
+
+  <h2>The other six</h2>
+
+  <h3>Synchronicity, by NerdVista</h3>
+  <p><a href="https://synchronicity.nerdvista.com/" rel="noopener">Synchronicity</a> is quiet and completely free. You tag each moment as one of six types, group related moments into named threads, and see which types come up most and when. There’s no account, and its maker says nothing leaves your phone. If you lose the phone without a backup, you could lose the journal.</p>
+
+  <h3>Synchronicities, by Caley Kevlin</h3>
+  <p><a href="https://apps.apple.com/us/app/synchronicities/id6758261817" rel="noopener">Synchronicities</a> has a similar name, but it’s a different app. It draws your moments as a wave over weeks, months and years, and shows the moon phase beside each entry. It’s free and stores everything on your device.</p>
+
+  <h3>Signkeeper</h3>
+  <p><a href="https://play.google.com/store/apps/details?id=com.patchtarotworld.synchronicity" rel="noopener">Signkeeper</a> asks how strongly each sign landed, from 1 to 10, then links signs that share a number, animal or word. The journal stays on your phone and doesn’t need an account. The rating is a good idea to borrow, even in a notebook.</p>
+
+  <h3>TimeTwin</h3>
+  <p><a href="https://timetwin.xyz/" rel="noopener">TimeTwin</a> is the playful one. You capture 11:11 and other repeating times, add a mood and a note, keep a streak, and compare with friends. It’s less suited to long entries about what a moment meant to you.</p>
+
+  <h3>Numina</h3>
+  <p><a href="https://apps.apple.com/us/app/numina-synchronicity-journal/id6783467412" rel="noopener">Numina</a> covers numbers, signs and small moments, with short meanings for free. Pro adds a reflection across your history and a pattern view on a map. It lists a one-time price alongside its subscriptions, which is rare in this group.</p>
+
+  <h3>The Daily Divine</h3>
+  <p><a href="https://apps.apple.com/us/app/the-daily-divine/id6754542212" rel="noopener">The Daily Divine</a> turns each moment you record, by text or voice, into an AI reading with a mantra, a meaning and an oracle-style card. You pick a spiritual, dream, religious, numerology or astrological style. It suits you if you want something to receive each time, more than a long record to look back on.</p>
+
+  <h2>When a notebook is enough</h2>
+  <p>A notebook is private, free and will still open in twenty years. What it can’t do is search itself. If you log a few moments a month, you can reread the whole thing in ten minutes, and you don’t need an app.</p>
+  <p>An app starts to help when you have more entries than you can hold in your head, or when you want signs and dreams side by side. If you’re unsure, try <a href="/guides/how-to-track-synchronicities/">two weeks on paper</a> first.</p>
+
+  <h2>Three questions to ask before you choose</h2>
+  <ol>
+    <li><strong>Where do my entries live?</strong> On your phone is more private. In an account is safer if you lose the phone.</li>
+    <li><strong>Can I get them out?</strong> Look for an export option before you’ve written a hundred entries. Whisp has one under More → Privacy &amp; Data.</li>
+    <li><strong>How far back can I see for free?</strong> Patterns take time, so a limit on history matters more than a limit on features.</li>
+  </ol>
+</GuideLayout>
+
+<style>
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 8px 0 32px; }
+  .shots img { width: 100%; border-radius: 10px; display: block; }
+  .features { min-width: 940px !important; }
+  .features thead th:first-child, .features tbody th { position: sticky; left: 0; background: var(--navy); min-width: 170px; }
+  @media (min-width: 1080px) { .table-wide { width: 1000px; margin-left: -144px; } }
+  .features .ours { color: var(--gold-light) !important; font-weight: 600 !important; }
+  .features .none { opacity: 0.55; }
+  @media (max-width: 600px) {
+    .shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+    .shots img { width: 68%; flex: none; scroll-snap-align: start; }
+    .features thead th:first-child, .features tbody th { min-width: 130px; }
+  }
+</style>
