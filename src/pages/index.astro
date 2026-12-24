@@ -917,14 +917,14 @@ const short = (per: string) => per.replace('/month', '/mo').replace('/year', '/y
   </section>
 
   <!-- ═══════════════ CAPABILITIES ═══════════════
-       Condensed from a six-card feature grid to three human concepts.
-       The page has already demonstrated the breadth by this point - a
-       feature grid here would flatten it back into an ordinary product
-       page. Supporting product detail sits UNDER each concept, never
-       above it. -->
+       Three human concepts first (Notice, Connect, Reflect), then what's
+       actually in the app, grouped. Every item is a real, shipped screen
+       or flow in the Whisp app (checked against the app repo, Dec 2026);
+       Premium-only items say so. Don't add anything that isn't live. -->
   <section class="capabilities" id="features">
     <div class="container">
       <div class="section-header">
+        <span class="section-label">Features</span>
         <h2 class="section-title">Three ways<br /><em>to look.</em></h2>
       </div>
 
@@ -944,6 +944,66 @@ const short = (per: string) => per.replace('/month', '/mo').replace('/year', '/y
           <p class="cap-body">Explore what those moments might mean through the beliefs, traditions and frameworks that matter to you.</p>
           <p class="cap-detail">Personal reflections and weekly Weaves, drawn only from the lenses you&rsquo;ve actually chosen.</p>
         </div>
+      </div>
+
+      <div class="feat fade-up">
+        <h3 class="feat-heading">What&rsquo;s inside</h3>
+        <p class="feat-sub">Six ways to log</p>
+        <ul class="feat-types">
+          <li><span class="feat-name">Sign log</span><span class="feat-desc">The number, animal or word that stopped you.</span></li>
+          <li><span class="feat-name">Dream interpretation</span><span class="feat-desc">Tell a dream as you remember it, and explore what it means.</span></li>
+          <li><span class="feat-name">Private journal</span><span class="feat-desc">Write what&rsquo;s on your mind, and let Whisp reflect with you.</span></li>
+          <li><span class="feat-name">Thoughts</span><span class="feat-desc">The phrase or nudge that keeps coming back.</span></li>
+          <li><span class="feat-name">Coincidences</span><span class="feat-desc">When things line up, like running into someone across the world.</span></li>
+          <li><span class="feat-name">Life events</span><span class="feat-desc">The bigger moments: a move, a loss, a birth.</span></li>
+        </ul>
+
+        <div class="feat-grid">
+          <div class="feat-col">
+            <h4>Keep it</h4>
+            <ul>
+                            <li><span class="feat-name">Voice entries</span><span class="feat-desc">Speak instead of typing.</span></li>
+              <li><span class="feat-name">Recall</span><span class="feat-desc">Log signs from years ago, the way you remember them.</span></li>
+              <li><span class="feat-name">Mood, place &amp; photo</span><span class="feat-desc">Add any of them to an entry.</span></li>
+              <li><span class="feat-name">Private &amp; locked</span><span class="feat-desc">Private entries and a passcode lock.</span></li>
+              <li><span class="feat-name">Intentions</span><span class="feat-desc">Name what you&rsquo;re calling in, and keep it close.</span></li>
+              <li><span class="feat-name">Vision boards</span><span class="feat-desc">Images and words for what you&rsquo;re calling in.</span></li>
+              <li><span class="feat-name">Affirmations</span><span class="feat-desc">The sentences that steady you.</span></li>
+            </ul>
+          </div>
+          <div class="feat-col">
+            <h4>Understand it</h4>
+            <ul>
+              <li><span class="feat-name">Personal reflections</span><span class="feat-desc">On a sign, through the beliefs you choose.</span></li>
+              <li><span class="feat-name">Dream symbols</span><span class="feat-desc">The symbols in each dream, drawn out for you.</span></li>
+              <li><span class="feat-name">Symbol dictionary</span><span class="feat-desc">Meanings, folklore and history.</span></li>
+              <li><span class="feat-name">Images</span><span class="feat-desc">Made from your signs and dreams.</span></li>
+              <li><span class="feat-name">Keepsakes</span><span class="feat-desc">Save the lines that land, with your own notes.</span></li>
+            </ul>
+          </div>
+          <div class="feat-col">
+            <h4>See the pattern</h4>
+            <ul>
+              <li><span class="feat-name">Pattern Stories</span><span class="feat-desc">What runs through your signs. About monthly free, weekly with Premium.</span></li>
+              <li><span class="feat-name">The Weave <span class="feat-tag">Premium</span></span><span class="feat-desc">A weekly reflection across everything you logged.</span></li>
+              <li><span class="feat-name">Recurring themes</span><span class="feat-desc">What keeps coming back, and what Whisp finds linked.</span></li>
+              <li><span class="feat-name">Your own connections</span><span class="feat-desc">Link signs, dreams and entries yourself when you see the thread.</span></li>
+              <li><span class="feat-name">Places</span><span class="feat-desc">Where your signs tend to find you.</span></li>
+              <li><span class="feat-name">Your whole history <span class="feat-tag">Premium</span></span><span class="feat-desc">Not just the last 90 days.</span></li>
+            </ul>
+          </div>
+          <div class="feat-col">
+            <h4>Sacred tools</h4>
+            <ul>
+              <li><span class="feat-name">Tarot, runes &amp; I Ching</span><span class="feat-desc">Ask a question and draw a card, cast a rune or read a hexagram.</span><a class="feat-aside" href="https://wealspring.app/" target="_blank" rel="noopener" data-analytics="features_wealspring_link">More decks in Wealspring, Whisp&rsquo;s sister app&nbsp;→</a></li>
+              <li><span class="feat-name">Sacred passage</span><span class="feat-desc">Receive a passage and notice what stands out.</span></li>
+              <li><span class="feat-name">Inner work</span><span class="feat-desc">Archetypes, shadow work, parts work and a somatic check-in.</span></li>
+              <li><span class="feat-name">Astrology, three ways</span><span class="feat-desc">Western, Vedic and Chinese, with a daily horoscope.</span></li>
+              <li><span class="feat-name">Moon &amp; season</span><span class="feat-desc">Today&rsquo;s phase, season and theme.</span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="feat-note">Reflections use credits on the free plan; you start with 7 and earn more as you keep logging.</p>
       </div>
     </div>
   </section>
@@ -2797,6 +2857,48 @@ const short = (per: string) => per.replace('/month', '/mo').replace('/year', '/y
   }
   .cap-body { font-family: var(--font-heading); font-size: 1.05rem; line-height: 1.65; color: var(--cream); }
   .cap-detail { margin-top: 14px; font-size: 0.87rem; line-height: 1.7; color: var(--cream-dim); opacity: 0.8; }
+  .feat { max-width: 1080px; margin: 72px auto 0; padding-top: 56px; border-top: 1px solid rgba(201, 168, 76, 0.18); }
+  .feat-heading {
+    text-align: center; margin-bottom: 40px;
+    font-family: var(--font-heading); font-size: 1.6rem; font-weight: 300; color: var(--cream);
+  }
+  .feat-sub {
+    margin-bottom: 14px; text-align: center; font-family: var(--font-body); font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-light);
+  }
+  .feat-types {
+    list-style: none; margin: 0 0 48px; padding: 0;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
+  }
+  .feat-types li {
+    padding: 16px 14px; border: 1px solid rgba(201, 168, 76, 0.22); border-radius: 10px;
+    background: rgba(201, 168, 76, 0.04);
+  }
+  .feat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; }
+  .feat-col h4 {
+    margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid rgba(201, 168, 76, 0.2);
+    font-family: var(--font-body); font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-light);
+  }
+  .feat-col ul { list-style: none; margin: 0; padding: 0; }
+  .feat-col li { margin-bottom: 16px; }
+  .feat-name {
+    display: block; font-family: var(--font-heading); font-size: 1.12rem; line-height: 1.3;
+    font-weight: 500; color: var(--cream);
+  }
+  .feat-desc { display: block; margin-top: 3px; font-size: 0.82rem; line-height: 1.5; color: var(--cream-dim); opacity: 0.72; }
+  .feat-aside {
+    display: inline-block; margin-top: 6px; padding-bottom: 3px; font-size: 0.78rem; font-style: italic; color: var(--gold) !important;
+    border-bottom: 1px solid rgba(201, 168, 76, 0.35); text-decoration: none !important;
+  }
+  .feat-aside:hover { color: var(--gold-light) !important; border-bottom-color: var(--gold-light); }
+  .feat-tag {
+    display: inline-block; margin-left: 4px; padding: 1px 7px; border: 1px solid rgba(201, 168, 76, 0.45); border-radius: 10px;
+    font-family: var(--font-body); font-size: 0.6rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-light); vertical-align: 3px; white-space: nowrap;
+  }
+  .feat-note { margin-top: 26px; text-align: center; font-size: 0.82rem; color: var(--cream-dim); opacity: 0.7; }
+
+  @media (max-width: 600px) { .feat-grid { grid-template-columns: 1fr; } .feat-types { grid-template-columns: repeat(2, 1fr); gap: 10px; } .feat { margin-top: 56px; padding-top: 44px; } }
 
   /* ── PRICING / FINAL CTA additions ── */
   .pricing-transition { margin-top: 16px; }
@@ -2808,6 +2910,8 @@ const short = (per: string) => per.replace('/month', '/mo').replace('/year', '/y
   @media (max-width: 900px) {
     .depth-context { grid-template-columns: 1fr; gap: 26px; }
     .cap-grid { grid-template-columns: 1fr; gap: 44px; max-width: 460px; }
+    .feat-grid { grid-template-columns: repeat(2, 1fr); gap: 32px 28px; }
+    .feat-types { grid-template-columns: repeat(3, 1fr); }
     .eco-map { grid-template-columns: 1fr; gap: 24px; max-width: 520px; }
     .eco-bridge { height: 40px; }
     .eco-bridge::before, .eco-bridge::after { height: 40%; }
