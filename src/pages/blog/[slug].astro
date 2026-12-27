@@ -1,0 +1,128 @@
+---
+// One blog article, from HeyCatch at request time (src/lib/heycatch.ts).
+// Unknown slugs answer with the site's 404 page.
+export const prerender = false;
+import Base from '../../layouts/Base.astro';
+import GuideStores from '../../components/GuideStores.astro';
+import NotFound from '../../components/NotFound.astro';
+import {
+  getArticle, cleanHtml, tableOfContents, articleDate, updatedDate, prettyDate,
+  jsonLdScript, textDirection, BLOG_CACHE_HEADER, SITE,
+} from '../../lib/heycatch';
+
+const { slug = '' } = Astro.params;
+const article = slug ? await getArticle(slug) : null;
+
+let html = '';
+let toc: { id: string; text: string }[] = [];
+if (article) {
+  html = cleanHtml(article.content_html ?? '');
+  toc = tableOfContents(html);
+  Astro.response.headers.set('Netlify-CDN-Cache-Control', BLOG_CACHE_HEADER);
+  Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+} else {
+  Astro.response.status = 404;
+  // Short CDN cache, so a newly published article appears quickly.
+  Astro.response.headers.set('Netlify-CDN-Cache-Control', 'public, s-maxage=60');
+}
+
+const url = `${SITE}/blog/${article?.slug ?? slug}`;
+const lang = article?.language || 'en';
+const nonEnglish = !lang.toLowerCase().startsWith('en');
+const published = article ? articleDate(article) : null;
+const updated = article ? updatedDate(article) : null;
+const hasJsonLd = !!article?.jsonLd && Object.keys(article.jsonLd).length > 0;
+const image = article?.hero_image_url || article?.featured_image || undefined;
+---
+
+{article ? (
+  <Base
+    title={`${article.title} | Whisp`}
+    description={article.meta_description || article.title}
+    canonical={url}
+    ogImage={image}
+    ogType="article"
+    lang={nonEnglish ? lang : undefined}
+    dir={nonEnglish ? textDirection(lang) : undefined}
+  >
+    {hasJsonLd && <script type="application/ld+json" is:inline set:html={jsonLdScript(article.jsonLd)} />}
+    {published && <meta property="article:published_time" content={published} />}
+    {updated && <meta property="article:modified_time" content={updated} />}
+
+    <article class="post">
+      <header class="post-head">
+        <a href="/blog" class="section-label">Blog</a>
+        <h1>{article.title}</h1>
+        <p class="post-meta">
+          {published && <time datetime={published}>{prettyDate(published)}</time>}
+          {published && article.read_time ? ' · ' : ''}
+          {article.read_time ? `${article.read_time} min read` : ''}
+        </p>
+      </header>
+
+      {toc.length > 1 && (
+        <nav class="toc" aria-label="In this article">
+          <p class="toc-label">In this article</p>
+          <ol>
+            {toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}
+          </ol>
+        </nav>
+      )}
+
+      <div class="post-body" set:html={html} />
+
+      <aside class="post-cta">
+        <h2>Keep track of what you notice</h2>
+        <p>Whisp is a journal for signs, dreams and synchronicities. It’s free to download, and your first reflection is free.</p>
+        <GuideStores slug={`blog-${article.slug}`} placement="blog" />
+      </aside>
+    </article>
+  </Base>
+) : (
+  <NotFound />
+)}
+
+<style>
+  .post { max-width: 760px; margin: 0 auto; padding: 150px 24px 40px; }
+  .post-head { padding-bottom: 36px; border-bottom: 1px solid var(--navy-border); }
+  .post-head h1 {
+    font-size: clamp(2.2rem, 5.5vw, 3.4rem); font-weight: 300; color: var(--cream);
+    margin: 18px 0 16px; text-wrap: balance;
+  }
+  .post-meta { font-size: 0.9rem; color: var(--cream-dim); }
+
+  .toc { margin-top: 32px; padding: 22px 26px; border: 1px solid var(--navy-border); border-radius: 8px; background: rgba(15,24,48,0.6); }
+  .toc-label { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin-bottom: 6px; color: var(--cream-dim); }
+  .toc li::marker { color: var(--gold); }
+  .toc a { color: #dedad0; }
+  .toc a:hover { color: var(--gold-light); }
+
+  .post-body { padding-top: 36px; }
+  .post-body :global(p), .post-body :global(li) { font-size: 1.0625rem; line-height: 1.8; font-weight: 400; color: #dedad0; }
+  .post-body :global(p) { margin-bottom: 20px; }
+  .post-body :global(strong), .post-body :global(b) { font-weight: 600; color: var(--cream); }
+  .post-body :global(h2) { font-size: clamp(1.7rem, 4vw, 2.2rem); color: var(--cream); margin: 52px 0 18px; text-wrap: balance; scroll-margin-top: 90px; }
+  .post-body :global(h3) { font-size: 1.45rem; font-weight: 500; color: var(--gold-light); margin: 34px 0 10px; scroll-margin-top: 90px; }
+  .post-body :global(h4) { font-size: 1.2rem; font-weight: 500; color: var(--cream); margin: 26px 0 8px; }
+  .post-body :global(ul), .post-body :global(ol) { padding-left: 24px; margin-bottom: 24px; }
+  .post-body :global(li) { margin-bottom: 10px; }
+  .post-body :global(li::marker) { color: var(--gold); }
+  .post-body :global(a) { color: var(--gold-light); text-decoration: underline; text-decoration-color: rgba(201,168,76,0.45); text-underline-offset: 3px; }
+  .post-body :global(blockquote) { border-left: 2px solid var(--gold); padding: 4px 0 4px 20px; margin: 0 0 24px; font-family: var(--font-heading); font-style: italic; font-size: 1.25rem; color: var(--cream); }
+  .post-body :global(img) { max-width: 100%; height: auto; border-radius: 8px; margin: 8px 0 24px; }
+  .post-body :global(figcaption) { font-size: 0.85rem; color: var(--cream-dim); margin-top: -14px; margin-bottom: 24px; }
+  .post-body :global(table) { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin-bottom: 28px; display: block; overflow-x: auto; }
+  .post-body :global(th), .post-body :global(td) { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--navy-border); line-height: 1.55; color: #dedad0; }
+  .post-body :global(th) { font-weight: 600; color: var(--gold-light); }
+  .post-body :global(code) { font-size: 0.9em; background: rgba(15,24,48,0.8); padding: 2px 6px; border-radius: 4px; }
+  .post-body :global(pre) { overflow-x: auto; padding: 16px; border-radius: 8px; background: rgba(15,24,48,0.8); margin-bottom: 24px; }
+  .post-body :global(details) { border-top: 1px solid var(--navy-border); padding: 14px 0; }
+  .post-body :global(summary) { cursor: pointer; color: var(--cream); font-weight: 500; }
+
+  .post-cta { margin-top: 64px; padding: 36px 28px; border: 1px solid var(--navy-border); border-radius: 10px; background: rgba(15,24,48,0.6); text-align: center; }
+  .post-cta h2 { font-size: 1.9rem; color: var(--cream); margin-bottom: 10px; }
+  .post-cta p { color: #dedad0; font-weight: 400; max-width: 520px; margin: 0 auto 24px; }
+  .post-cta :global(.guide-stores) { justify-content: center; }
+</style>

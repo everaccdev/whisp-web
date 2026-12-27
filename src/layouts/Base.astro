@@ -10,6 +10,11 @@ interface Props {
   ogImage?: string;
   // Full URL. Set on pages meant to be found on their own (the /guides).
   canonical?: string;
+  // Only set when a page's language differs from the site's English (blog
+  // articles can be in other languages).
+  lang?: string;
+  dir?: 'ltr' | 'rtl';
+  ogType?: string;
 }
 
 const {
@@ -25,11 +30,14 @@ const {
   // shares of the homepage itself.
   ogImage = 'https://getwhisp.app/demo-pattern.jpg',
   canonical,
+  lang = 'en',
+  dir,
+  ogType = 'website',
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang} dir={dir}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -39,7 +47,7 @@ const {
     <meta property="og:image" content={ogImage} />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:url" content={canonical ?? 'https://getwhisp.app'} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0a1020" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

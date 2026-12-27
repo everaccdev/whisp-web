@@ -1,4 +1,6 @@
 ---
+import { getArticles } from '../lib/heycatch';
+
 // /discover was live but unreachable — no inbound link existed anywhere on
 // the site. It is the only place a visitor can experience what Whisp
 // actually produces before downloading, which makes it the most
@@ -10,6 +12,13 @@ const navLinks = [
   { href: '/updates', label: "What's New" },
   { href: '/about', label: 'About' },
 ];
+
+// "Blog" only appears once HeyCatch has at least one published article.
+// Prerendered pages decide this at build time; on-demand pages per request
+// (the list is cached in memory for a couple of minutes).
+if ((await getArticles()).length > 0) {
+  navLinks.splice(navLinks.length - 1, 0, { href: '/blog', label: 'Blog' });
+}
 
 const currentPath = Astro.url.pathname;
 ---
@@ -23,7 +32,7 @@ const currentPath = Astro.url.pathname;
     <ul class="nav-links" id="nav-links">
       {navLinks.map(link => (
         <li>
-          <a href={link.href} class={`nav-link ${currentPath === link.href ? 'active' : ''}`}>
+          <a href={link.href} class={`nav-link ${(currentPath === link.href || (link.href === '/blog' && currentPath.startsWith('/blog/'))) ? 'active' : ''}`}>
             {link.label}
           </a>
         </li>
