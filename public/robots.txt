@@ -1,0 +1,5 @@
+# Search engines and AI assistants are welcome (ChatGPT search uses OAI-SearchBot).
+User-agent: *
+Disallow: /api/
+
+Sitemap: https://getwhisp.app/sitemap.xml

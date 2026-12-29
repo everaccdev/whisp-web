@@ -1,11 +1,16 @@
 ---
-export const prerender = true;
+// The hand-made guides, then the ones written and approved in Studio.
+export const prerender = false;
 import Base from '../../layouts/Base.astro';
+import { listArticles, cachePage } from '../../lib/articles';
+import { GUIDES } from '../../lib/guides';
 
+const { ok, articles } = await listArticles();
+cachePage(Astro.response.headers, ok);
+const made = new Set(GUIDES.map((g) => g.href));
 const guides = [
-  { href: '/guides/synchronicity-apps/', title: 'The best apps for tracking synchronicities', text: 'Seven apps and a plain notebook, compared by what each one is good for.' },
-  { href: '/guides/how-to-track-synchronicities/', title: 'How to track synchronicities', text: 'What to write down, when to look back, and how to tell a pattern from a good memory.' },
-  { href: '/guides/dream-journal-patterns/', title: 'How to keep a dream journal that finds patterns', text: 'A morning routine that takes two minutes, and a monthly one that makes it worth it.' },
+  ...articles.map((a) => ({ href: `/guides/${a.slug}/`, title: a.title, text: a.description })).filter((g) => !made.has(g.href)),
+  ...GUIDES,
 ];
 ---
 

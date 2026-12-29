@@ -1,0 +1,39 @@
+---
+// Guides written and approved in Studio. The three hand-made guides beside this file win over it.
+export const prerender = false;
+import Base from '../../layouts/Base.astro';
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import { getArticle, cachePage } from '../../lib/articles';
+
+const a = await getArticle(Astro.params.slug ?? '');
+cachePage(Astro.response.headers, !!a);
+if (!a) Astro.response.status = a === null ? 404 : 503;
+---
+
+{a ? (
+  <GuideLayout title={`${a.title} | Whisp`} heading={a.title} description={a.description} slug={a.slug}
+    published={a.published.slice(0, 10)} updated={a.updated.slice(0, 10)} image={a.cover}>
+    {a.cover && <img class="cover" src={a.cover} alt={a.coverAlt ?? ''} />}
+    <Fragment set:html={a.html} />
+    {a.sources.length > 0 && (
+      <section class="sources">
+        <h2>Sources</h2>
+        <ul>{a.sources.map((s) => <li><a href={s.url} rel="noopener">{s.title}</a></li>)}</ul>
+      </section>
+    )}
+  </GuideLayout>
+) : (
+  <Base title="Guide not found | Whisp">
+    <div class="missing">
+      <h1>{a === null ? 'That guide isn’t here' : 'This guide didn’t load'}</h1>
+      <p>{a === null ? 'It may have moved.' : 'Please try again in a minute.'} <a href="/guides/">See all guides</a></p>
+    </div>
+  </Base>
+)}
+
+<style>
+  .cover { width: 100%; border-radius: 8px; margin-bottom: 28px; }
+  .missing { max-width: 760px; margin: 0 auto; padding: 170px 24px 60px; }
+  .missing h1 { font-size: 2.4rem; font-weight: 300; margin-bottom: 12px; }
+  .missing a { color: var(--gold-light); text-decoration: underline; }
+</style>

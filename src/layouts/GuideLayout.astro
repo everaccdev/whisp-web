@@ -11,11 +11,12 @@ interface Props {
   slug: string;         // path under /guides/
   published: string;    // YYYY-MM-DD
   updated?: string;
+  image?: string;       // full URL, for link previews
   ctaHeading?: string;
   ctaText?: string;
 }
 const {
-  title, heading, description, slug, published, updated = published,
+  title, heading, description, slug, published, updated = published, image,
   ctaHeading = 'If you’d like to try Whisp',
   ctaText = 'It’s free to download, the free version never expires, and your first reflection is free. You’ll need a free account so your journal is saved.',
 } = Astro.props;
@@ -30,13 +31,14 @@ const jsonLd = JSON.stringify({
   description,
   datePublished: published,
   dateModified: updated,
+  ...(image ? { image } : {}),
   mainEntityOfPage: url,
   author: { '@type': 'Organization', name: 'Eyes Wide Wellness', url: 'https://getwhisp.app/about' },
   publisher: { '@type': 'Organization', name: 'Eyes Wide Wellness' },
-});
+}).replace(/</g, '\\u003c');
 ---
 
-<Base title={title} description={description} canonical={url}>
+<Base title={title} description={description} canonical={url} ogImage={image}>
   <script type="application/ld+json" is:inline set:html={jsonLd} />
   <article class="guide">
     <header class="guide-head">
