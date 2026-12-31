@@ -439,6 +439,24 @@ const short = (per: string) => per.replace('/month', '/mo').replace('/year', '/y
     }
   </script>
 
+  <!-- ═══ A REAL REVIEW ═══
+       Word for word from a public five-star review, used with her
+       permission. Never reword it. The full text and where it's used are in
+       the project doc claude/whisp-reviews.md. It sits here because the
+       reader has just seen the depth and is wondering if it's real. -->
+  <section class="review" id="review">
+    <div class="container">
+      <figure class="review-card fade-up">
+        <p class="review-stars" role="img" aria-label="Five stars">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+        <blockquote>
+          <p>Whisp is a visually beautiful app and gentle in its reflections of your inner world and how you process the world around you. But don&rsquo;t mistake gentleness for positivity.</p>
+          <p class="review-hit">The deeper you dive into your reflections the bigger kick in the pants it offers.</p>
+        </blockquote>
+        <figcaption>Eirene, Whisp user</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <!-- ═══════════════ REAL USER STORIES ═══════════════
        NOT a testimonial section. No quotations, no names, no avatars, no
        ratings. These are real experiences users shared with the founder,
@@ -1720,6 +1738,22 @@ const short = (per: string) => per.replace('/month', '/mo').replace('/year', '/y
      because this is an emotional beat, not an evidence one. Kept quieter
      than the hero: the scrim is deliberately heavier so the three stories
      carry the section rather than the artwork. */
+  .review { padding: 84px 0; background: var(--navy); }
+  .review-card { max-width: 700px; margin: 0 auto; text-align: center; }
+  .review-stars { color: var(--gold-light); letter-spacing: 0.35em; padding-left: 0.35em; font-size: 0.95rem; }
+  .review blockquote { margin: 22px 0 0; padding: 0; border: 0; }
+  .review blockquote p { font-size: 1.05rem; line-height: 1.8; color: var(--cream-dim); }
+  .review blockquote .review-hit {
+    margin-top: 18px;
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.35rem, 3vw, 1.9rem);
+    line-height: 1.45;
+    color: var(--cream);
+  }
+  .review figcaption { margin-top: 24px; font-size: 0.9rem; color: var(--gold-light); }
+
   .stories {
     position: relative;
     padding: var(--section-pad) 0;
